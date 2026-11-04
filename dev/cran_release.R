@@ -33,3 +33,6 @@ devtools::release()
 # you will recieve an email for confirmation and
 # then it will be submitted to cran.
 # all other conversations will be on registered emails.
+
+# step 9
+# you can check your package here - https://r-hub.github.io/cransays/index.html
