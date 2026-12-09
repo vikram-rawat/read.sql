@@ -212,9 +212,24 @@ You can also call it directly on a plain SQL string:
 base_sql <- "SELECT * FROM iris"
 
 params <- list(
-  list(col_name = "Species",      operator = "=",  value = "setosa",            wrap = FALSE),
-  list(col_name = "Sepal.Length", operator = ">",  value = 5,                   wrap = FALSE),
-  list(col_name = "Species",      operator = "IN", value = c("setosa", "versicolor"), wrap = TRUE)
+  list(
+    col_name = "Species",
+    operator = "=",
+    value = "setosa",
+    wrap = FALSE
+  ),
+  list(
+    col_name = "Sepal.Length",
+    operator = ">",
+    value = 5,
+    wrap = FALSE
+  ),
+  list(
+    col_name = "Species",
+    operator = "IN",
+    value = c("setosa", "versicolor"),
+    wrap = TRUE
+  )
 )
 
 cat(generate_sql_statement(base_sql, params))
