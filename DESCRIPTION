@@ -8,9 +8,10 @@ Authors@R:
       role = c("aut", "cre"),
       email = "vikram_singh_rawat@outlook.com"
     )
-Description: Writing your SQL into character strings is never a good idea. 
-  This package helps you write SQL in sql files and read them at your will and 
-  execute them directly with a db. It also helps run migration scripts on a SQL DB.
+Description: Writing SQL into character strings is hard to maintain and difficult
+  to hand off to a database administrator. This package helps you keep SQL in
+  separate .sql files, read them at will, and execute them directly against a
+  database connection. It also supports running migration scripts on a SQL database.
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

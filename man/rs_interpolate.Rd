@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_sql.R
 \name{rs_interpolate}
 \alias{rs_interpolate}
-\title{get SQL query object}
+\title{Interpolate and Transform a SQL Query Object}
 \usage{
 rs_interpolate(
   sql_query,
@@ -18,22 +18,39 @@ rs_interpolate(
 \item{sql_conn}{A database connection object (e.g., from \code{DBI::dbConnect} or a connection pool).
 This is required for \code{DBI::sqlInterpolate} to correctly escape parameters.}
 
-\item{query_params}{A named list of values for secure parameter substitution (e.g., replacing \code{?} or named placeholders).
-These values are passed to \code{DBI::sqlInterpolate}.}
+\item{query_params}{A named list of data values for safe parameter substitution.
+Uses \code{?name} placeholder syntax in the SQL string (e.g., \code{WHERE id = ?id}).
+Values are escaped by \code{DBI::sqlInterpolate} — safe against SQL injection.
+Example: \code{list(id = 42, status = "active")}.}
 
 \item{meta_query_params}{A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).}
 
 \item{query_builder_params}{A list of condition lists for programmatically building a
-\code{WHERE} clause. Each inner list follows the same structure as \code{param_ls}
-in \code{\link{generate_sql_statement}}. Applied before \code{meta_query_params}
-and \code{query_params} in the pipeline. Leave as \code{list()} to skip.}
+\code{WHERE} clause at runtime. Each inner list must contain exactly four named elements:
+\itemize{
+\item \strong{\code{col_name}}: Column name as it appears in the database.
+Wrap names with special characters in backticks (e.g., \code{"`Sepal.Length`"}).
+\item \strong{\code{operator}}: SQL comparison operator as a string:
+\code{"="}, \code{">"}, \code{"<"}, \code{">="}, \code{"<="}, \code{"!="}, or \code{"IN"}.
+\item \strong{\code{value}}: The value(s) to compare against. Use a character/numeric
+vector for \code{IN} clauses.
+\item \strong{\code{wrap}}: Logical. Set \code{TRUE} for \code{IN} clauses — wraps
+values as \code{('a','b')}. Set \code{FALSE} for all scalar comparisons.
+}
+Applied before \code{meta_query_params} and \code{query_params}. Leave as \code{list()} to skip.}
 }
 \value{
 A new \code{sql_query} object with the final, transformed SQL statement.
 }
 \description{
-The main function for transforming a base \code{sql_query} object through a pipeline
-of query building, meta-interpolation, and secure SQL interpolation.
+The main transformation pipeline for a \code{sql_query} object.
+Applies up to three optional transformations in order:
+\enumerate{
+\item \code{query_builder_params} — appends a programmatic \code{WHERE} clause
+\item \code{meta_query_params} — replaces structural \code{\{placeholder\}} tokens
+\item \code{query_params} — safely substitutes data values via \code{DBI::sqlInterpolate}
+}
+All three are optional. Skip any by leaving it as \code{list()}.
 }
 \examples{
 \donttest{

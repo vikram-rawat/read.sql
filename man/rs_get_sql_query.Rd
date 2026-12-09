@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_sql.R
 \name{rs_get_sql_query}
 \alias{rs_get_sql_query}
-\title{return just SQL text}
+\title{Extract the SQL String from a sql_query Object}
 \usage{
 rs_get_sql_query(sql_query)
 }
@@ -14,6 +14,8 @@ A character string containing the SQL query.
 }
 \description{
 Extracts and returns the raw SQL text string from a \code{sql_query} object.
+Use this after \code{\link{rs_interpolate}} to inspect or log the final SQL before
+sending it to the database.
 }
 \examples{
 # 1. extract raw SQL from a query object

@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_sql.R
 \name{rs_execute}
 \alias{rs_execute}
-\title{execute a SQL query (Final Scalable Design)}
+\title{Execute a SQL Query Against a Database}
 \usage{
 rs_execute(
   sql_query,

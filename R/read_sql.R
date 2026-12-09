@@ -97,8 +97,10 @@ print.sql_query <- function(x, ...) {
 }
 
 # return just SQL text: ----------------------------------
-#' return just SQL text
+#' Extract the SQL String from a sql_query Object
 #' @description Extracts and returns the raw SQL text string from a \code{sql_query} object.
+#'   Use this after \code{\link{rs_interpolate}} to inspect or log the final SQL before
+#'   sending it to the database.
 #' @param sql_query An object of class \code{sql_query}.
 #'
 #' @return A character string containing the SQL query.
@@ -274,21 +276,38 @@ meta_sql_interpolate <- function(sql_query, meta_query_params) {
 }
 
 # get_sql_query_from_files_interpolated -------------------------------------
-#' get SQL query object
+#' Interpolate and Transform a SQL Query Object
 #'
-#' @description The main function for transforming a base \code{sql_query} object through a pipeline
-#'  of query building, meta-interpolation, and secure SQL interpolation.
+#' @description The main transformation pipeline for a \code{sql_query} object.
+#'   Applies up to three optional transformations in order:
+#'   \enumerate{
+#'     \item \code{query_builder_params} — appends a programmatic \code{WHERE} clause
+#'     \item \code{meta_query_params} — replaces structural \code{\{placeholder\}} tokens
+#'     \item \code{query_params} — safely substitutes data values via \code{DBI::sqlInterpolate}
+#'   }
+#'   All three are optional. Skip any by leaving it as \code{list()}.
 #'
 #' @param sql_query An object of class \code{sql_query} used as the base for all transformations.
 #' @param sql_conn A database connection object (e.g., from \code{DBI::dbConnect} or a connection pool).
 #'  This is required for \code{DBI::sqlInterpolate} to correctly escape parameters.
-#' @param query_params A named list of values for secure parameter substitution (e.g., replacing \code{?} or named placeholders).
-#'  These values are passed to \code{DBI::sqlInterpolate}.
+#' @param query_params A named list of data values for safe parameter substitution.
+#'   Uses \code{?name} placeholder syntax in the SQL string (e.g., \code{WHERE id = ?id}).
+#'   Values are escaped by \code{DBI::sqlInterpolate} — safe against SQL injection.
+#'   Example: \code{list(id = 42, status = "active")}.
 #' @param meta_query_params A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).
 #' @param query_builder_params A list of condition lists for programmatically building a
-#'   \code{WHERE} clause. Each inner list follows the same structure as \code{param_ls}
-#'   in \code{\link{generate_sql_statement}}. Applied before \code{meta_query_params}
-#'   and \code{query_params} in the pipeline. Leave as \code{list()} to skip.
+#'   \code{WHERE} clause at runtime. Each inner list must contain exactly four named elements:
+#'   \itemize{
+#'     \item \strong{\code{col_name}}: Column name as it appears in the database.
+#'       Wrap names with special characters in backticks (e.g., \code{"`Sepal.Length`"}).
+#'     \item \strong{\code{operator}}: SQL comparison operator as a string:
+#'       \code{"="}, \code{">"}, \code{"<"}, \code{">="}, \code{"<="}, \code{"!="}, or \code{"IN"}.
+#'     \item \strong{\code{value}}: The value(s) to compare against. Use a character/numeric
+#'       vector for \code{IN} clauses.
+#'     \item \strong{\code{wrap}}: Logical. Set \code{TRUE} for \code{IN} clauses — wraps
+#'       values as \code{('a','b')}. Set \code{FALSE} for all scalar comparisons.
+#'   }
+#'   Applied before \code{meta_query_params} and \code{query_params}. Leave as \code{list()} to skip.
 #'
 #' @return A new \code{sql_query} object with the final, transformed SQL statement.
 #'
@@ -374,7 +393,7 @@ rs_interpolate <- function(
 }
 
 # send query to DB interpolated -------------------------------------------
-#' execute a SQL query (Final Scalable Design)
+#' Execute a SQL Query Against a Database
 #'
 #' @description The core execution engine. It runs the query against a database, using
 #' the method specified either in the \code{sql_query} object or overridden

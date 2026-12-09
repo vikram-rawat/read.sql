@@ -44,7 +44,6 @@ This is a basic example which shows you how to solve a common problem:
 
 ```{r example}
 library(read.sql)
-## basic example code
 ```
 
 Always start with creating a config file for keeping all your basic environment variables in a file, specially db configurations. It looks something like this
@@ -91,7 +90,7 @@ DBI::dbWriteTable(conn,"iris", iris)
 
 Always write your SQL code in a separate file where you can edit the code for later use or you can give it somebody who can optimize the code. An external file helps you write and maintain large SQL code. Now imagine you have a code like this.
 
-### get_sql_query
+### rs_read_query
 
 ```{sql connection=conn}
 
@@ -197,7 +196,49 @@ query_obj <- read.sql::rs_interpolate(
 
 ```
 
-### get_sql_query (Inspection and Debugging)
+### query_builder_params (Programmatic WHERE Clause)
+
+Sometimes your filter conditions are not known until runtime — driven by user
+input, config, or application logic. `query_builder_params` in `rs_interpolate`
+lets you build a `WHERE` clause from a list instead of writing it in SQL.
+
+Each condition is a named list with exactly four fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `col_name` | character | Column name. Wrap names with dots in backticks: `` "`Sepal.Length`" `` |
+| `operator` | character | SQL operator: `"="`, `">"`, `"<"`, `">="`, `"<="`, `"!="`, `"IN"` |
+| `value` | any | Value to compare against. Use a vector for `IN` clauses |
+| `wrap` | logical | `TRUE` for `IN` with a vector — wraps as `('a','b')`. `FALSE` for scalar comparisons |
+
+```{r eval=FALSE}
+params <- list(
+  list(col_name = "Species",        operator = "=",  value = "setosa",               wrap = FALSE),
+  list(col_name = "`Sepal.Length`", operator = ">",  value = 5,                      wrap = FALSE),
+  list(col_name = "Species",        operator = "IN", value = c("setosa","virginica"), wrap = TRUE)
+)
+
+query_obj <- read.sql::rs_interpolate(
+  sql_query            = sql_query_object,
+  sql_conn             = conn,
+  query_builder_params = params
+)
+```
+
+You can also call `generate_sql_statement()` directly on a plain SQL string:
+
+```{r generate_sql}
+base_sql <- "SELECT * FROM iris"
+
+params <- list(
+  list(col_name = "Species", operator = "=",  value = "setosa",                   wrap = FALSE),
+  list(col_name = "Species", operator = "IN", value = c("setosa", "versicolor"),  wrap = TRUE)
+)
+
+cat(read.sql::generate_sql_statement(base_sql, params))
+```
+
+### rs_get_sql_query (Inspection and Debugging)
 
 While rs_execute runs the query, the rs_get_sql_query function is perhaps the most important for development and quality assurance.
 
