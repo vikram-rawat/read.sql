@@ -23,7 +23,12 @@ Uses \code{?name} placeholder syntax in the SQL string (e.g., \code{WHERE id = ?
 Values are escaped by \code{DBI::sqlInterpolate} — safe against SQL injection.
 Example: \code{list(id = 42, status = "active")}.}
 
-\item{meta_query_params}{A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).}
+\item{meta_query_params}{A named list for replacing structural SQL placeholders in \code{\{\}}
+curly braces — e.g., table names, column names, schema names. These cannot be handled
+by \code{DBI::sqlInterpolate} (which only handles data values). Names must match the
+placeholder text exactly. Vector values are expanded into a comma-separated list
+(e.g., \code{c("a", "b")} becomes \code{'a', 'b'} — useful for string \code{IN} clauses;
+numeric vectors are unquoted). Example: \code{list(tbl = "iris", col = "Species")}.}
 
 \item{query_builder_params}{A list of condition lists for programmatically building a
 \code{WHERE} clause at runtime. Each inner list must contain exactly four named elements:

@@ -41,10 +41,9 @@ It uses the \code{rs_read_query} and \code{rs_execute} pipeline and will
 \strong{stop immediately} upon encountering the first error.
 }
 \details{
-The base migration folder can be changed by
-setting the environment variable
-\code{rs_migrate_folder}. The function sorts discovered files alphabetically
-to enforce a consistent migration order.
+The base migration folder can be changed by setting the environment
+variable \code{rs_migrate_folder}. The function sorts discovered files
+alphabetically to enforce a consistent migration order.
 }
 \examples{
 \donttest{

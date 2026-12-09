@@ -21,7 +21,8 @@ via \code{DBI::dbConnect}. If \code{TRUE}, returns a connection pool via
 Requires the \code{pool} package.}
 }
 \value{
-db connection object
+A \code{DBI} connection object when \code{pool = FALSE}, or a
+\code{pool} object when \code{pool = TRUE}.
 }
 \description{
 Creates a database connection or connection pool from a named parameter list.
