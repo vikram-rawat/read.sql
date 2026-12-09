@@ -2,7 +2,7 @@
 % Please edit documentation in R/read_sql.R
 \name{generate_sql_statement}
 \alias{generate_sql_statement}
-\title{generate_sql_statement}
+\title{Build a SQL WHERE Clause Programmatically}
 \usage{
 generate_sql_statement(sql_query, param_ls)
 }
@@ -10,22 +10,25 @@ generate_sql_statement(sql_query, param_ls)
 \item{sql_query}{A base SQL query string (e.g., "SELECT * FROM my_table").
 It should typically not contain an existing \code{WHERE} clause.}
 
-\item{param_ls}{A list of lists, where each inner list defines a condition:
+\item{param_ls}{A list of lists, where each inner list defines one \code{WHERE} condition:
 \itemize{
-\item \strong{\code{col_name}}: The database column name.
-\item \strong{\code{operator}}: The SQL operator (e.g., "=", ">", "IN").
-\item \strong{\code{value}}: The value(s) for the comparison. Vectors are supported for "IN" clauses.
-\item \strong{\code{wrap}}: A boolean indicating whether to wrap the entire value string in parentheses
-(e.g., for use with \code{IN} operator).
+\item \strong{\code{col_name}}: The column name as it appears in the database.
+For columns with special characters (e.g., dots), wrap in backticks: \code{"`Sepal.Length`"}.
+\item \strong{\code{operator}}: The SQL comparison operator: \code{"="}, \code{">"}, \code{"<"},
+\code{">="}, \code{"<="}, \code{"!="}, or \code{"IN"}.
+\item \strong{\code{value}}: The value(s) to compare against. Supply a vector for \code{IN} clauses.
+\item \strong{\code{wrap}}: Set to \code{TRUE} when using \code{IN} with a vector of values.
+This wraps the values in \code{('val1','val2')} format. Set to \code{FALSE} for scalar comparisons.
 }}
 }
 \value{
 A character string containing the modified SQL statement with the added \code{WHERE} clause.
 }
 \description{
-Constructs a new SQL query string by programmatically
-adding a \code{WHERE} clause
-and applying basic SQL escaping to prevent injection.
+Constructs a new SQL query string by appending a \code{WHERE} clause
+built from a list of conditions. Applies basic single-quote escaping on string
+values to reduce SQL injection risk. Intended for cases where filter conditions
+are determined at runtime (e.g., driven by user input or config).
 }
 \examples{
 # 1. simple equality + numeric filter

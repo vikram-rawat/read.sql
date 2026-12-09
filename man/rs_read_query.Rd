@@ -2,24 +2,29 @@
 % Please edit documentation in R/read_sql.R
 \name{rs_read_query}
 \alias{rs_read_query}
-\title{read a SQL file}
+\title{Read a SQL File or String}
 \usage{
 rs_read_query(filepath, sql_query_str = "", method = "dbGetQuery")
 }
 \arguments{
-\item{filepath}{Path to an SQL file containing a query.}
+\item{filepath}{Path to a \code{.sql} file. Used when \code{sql_query_str} is not provided.}
 
-\item{sql_query_str}{A proper SQL statement string. If provided, this is used instead of reading a file.}
+\item{sql_query_str}{A raw SQL string. When supplied (non-empty), takes priority over \code{filepath}.
+Useful for quick tests without creating a file.}
 
-\item{method}{The name of the function to execute the query (e.g., "DBI::dbGetQuery", "read_adbc").
-Defaults to "dbGetQuery".}
+\item{method}{The execution function to use when \code{\link{rs_execute}} is called.
+Pass the full namespaced string (e.g., \code{"DBI::dbGetQuery"}, \code{"DBI::dbExecute"}).
+Defaults to \code{"dbGetQuery"}. Can be overridden later in \code{\link{rs_execute}}
+via \code{replace_exec_method}.}
 }
 \value{
 An object of class \code{sql_query} containing the SQL text and execution method.
 }
 \description{
-Creates an object of class \code{sql_query} by reading an SQL file or accepting a raw string.
-This object stores the SQL text and the execution method (e.g., "dbGetQuery").
+Creates an object of class \code{sql_query} by reading a \code{.sql} file
+or accepting a raw SQL string. Exactly one of \code{filepath} or \code{sql_query_str}
+must be supplied. This object stores the SQL text and the execution method,
+and is passed to \code{\link{rs_interpolate}} and \code{\link{rs_execute}}.
 }
 \examples{
 # 1. from a raw SQL string

@@ -23,15 +23,10 @@ These values are passed to \code{DBI::sqlInterpolate}.}
 
 \item{meta_query_params}{A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).}
 
-\item{query_builder_params}{A list of lists defining \code{WHERE} clauses to be programmatically added to the query
-(see \code{\link{generate_sql_statement}} for structure).
-example:
-
-params <- list(
-list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
-list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
-list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
-)}
+\item{query_builder_params}{A list of condition lists for programmatically building a
+\code{WHERE} clause. Each inner list follows the same structure as \code{param_ls}
+in \code{\link{generate_sql_statement}}. Applied before \code{meta_query_params}
+and \code{query_params} in the pipeline. Leave as \code{list()} to skip.}
 }
 \value{
 A new \code{sql_query} object with the final, transformed SQL statement.

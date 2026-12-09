@@ -21,11 +21,17 @@ rs_execute(
 execution method stored in the \code{sql_query} object. Use the
 full function string (e.g., \code{"DBI::dbExecute"}). Defaults to \code{NULL}.}
 
-\item{stmt_arg_name}{The name of the statement/query argument for custom functions
-(e.g., if a custom function is \code{my_exec(conn, query)}, this defaults to "statement").}
+\item{stmt_arg_name}{The argument name used to pass the SQL string to a custom execution
+function. Only relevant when \code{method} is not \code{DBI::dbGetQuery},
+\code{DBI::dbExecute}, \code{read_adbc}, or \code{execute_adbc}. Defaults to
+\code{"statement"}. Example: if your custom function signature is
+\code{my_fn(conn, query = ...)}, set \code{stmt_arg_name = "query"}.}
 
-\item{...}{Additional arguments to be passed directly to the executing function.
-\strong{Note}: For custom methods, the connection object itself must be passed via \code{...}.}
+\item{...}{Additional named arguments passed directly to the execution function.
+For \strong{DBI} and \strong{ADBC} methods, the connection is handled automatically
+— use \code{...} only for extra query parameters (e.g., \code{params}).
+For \strong{custom methods}, you must pass the connection object here explicitly
+(e.g., \code{conn = my_conn}).}
 }
 \value{
 The result of the executed function (e.g., a data frame, integer count, or connection handle).

@@ -9,9 +9,11 @@ meta_sql_interpolate(sql_query, meta_query_params)
 \arguments{
 \item{sql_query}{A base SQL query string (or an object that can be coerced to one).}
 
-\item{meta_query_params}{A named list where names correspond to the \code{\{placeholder\}}
-and values are the replacement strings. Supports vector values
-(e.g., for creating an "IN" list).}
+\item{meta_query_params}{A named list for replacing structural SQL placeholders in \code{\{\}}
+curly braces — e.g., table names, column names, schema names. These cannot be handled
+by \code{DBI::sqlInterpolate} (which only handles data values). Names must match the
+placeholder text exactly. Vector values are expanded into a comma-separated list
+(e.g., \code{c("a", "b")} becomes \code{'a', 'b'} — useful for \code{IN} clauses).}
 }
 \value{
 A character string with all placeholders replaced.
@@ -21,3 +23,4 @@ Performs simple string replacement within the SQL query, replacing placeholders
 of the format \code{\{placeholder\}} with corresponding values from a list.
 This is useful for non-data parameters like table names, schema names, or structural SQL elements.
 }
+\keyword{internal}

@@ -11,8 +11,9 @@
 #'  (compatible with \code{rs_execute}).
 #' @param up A boolean value. If \code{TRUE} (default), files are run from the \code{up} directory.
 #'  If \code{FALSE}, files are run from the \code{down} directory.
-#' @param file_names An optional character vector of full file paths to process.
-#'  If \code{NULL} (default), files are auto-discovered from the folder path.
+#' @param file_names An optional character vector of \strong{full file paths} to \code{.sql} files
+#'   to execute in order. When supplied, auto-discovery from the folder path is skipped entirely.
+#'   If \code{NULL} (default), files are discovered from \code{sql/migrate/up} or \code{sql/migrate/down}.
 #' @param default_method The full function string used to execute the SQL.
 #'  This must be a function
 #'  that accepts the connection and SQL statement

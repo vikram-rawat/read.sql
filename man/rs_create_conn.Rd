@@ -2,23 +2,31 @@
 % Please edit documentation in R/create_connection.R
 \name{rs_create_conn}
 \alias{rs_create_conn}
-\title{create a DB Conn}
+\title{Create a Database Connection}
 \usage{
 rs_create_conn(driver = NULL, param_list, pool = FALSE)
 }
 \arguments{
-\item{driver}{A custom driver to connect to database if the need arises}
+\item{driver}{A DBI-compatible driver object (e.g., \code{RSQLite::SQLite()},
+\code{RPostgres::Postgres()}). Required unless \code{param_list} already contains
+a valid \code{drv} element that is not a character string.}
 
-\item{param_list}{A list of values for creating a pool connection. Would actually prefer passing a config file data directly.}
+\item{param_list}{A named list of connection parameters passed to \code{DBI::dbConnect}
+or \code{pool::dbPool}. Typically the output of \code{config::get("db")}.
+Do not include a \code{drv} key — pass the driver via the \code{driver} argument instead.}
 
-\item{pool}{A boolean value to decide if you need a normal \code{DBI::dbConnect} connection or a pool connection
-through \code{pool::dbPool}}
+\item{pool}{Logical. If \code{FALSE} (default), returns a standard \code{DBI} connection
+via \code{DBI::dbConnect}. If \code{TRUE}, returns a connection pool via
+\code{pool::dbPool} — recommended for concurrent use in Shiny apps or plumber APIs.
+Requires the \code{pool} package.}
 }
 \value{
 db connection object
 }
 \description{
-This function just returns a db conn object by passing a config file data to it. You may optionally pass all the parameters as list too.
+Creates a database connection or connection pool from a named parameter list.
+Designed to work directly with config lists from the \code{config} package, so you can
+drive connections from a \code{config.yml} file without modifying R code.
 }
 \examples{
 \donttest{

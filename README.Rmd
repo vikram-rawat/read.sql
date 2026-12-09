@@ -25,7 +25,13 @@ I believe SQL should be written in a seperate file that can be modified later ea
 
 ## Installation
 
-It's not on cran yet. The development version can be installed from [GitHub](https://github.com/) with:
+Install from CRAN:
+
+```r
+install.packages("read.sql")
+```
+
+Or install the development version from [GitHub](https://github.com/) with:
 
 ```r
 # install.packages("devtools")

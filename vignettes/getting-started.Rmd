@@ -169,7 +169,8 @@ cat(rs_get_sql_query(q))
 
 ### 4c. `query_builder_params` — programmatic WHERE clause
 
-Build a `WHERE` clause dynamically from a list — useful when filters are driven by user input:
+Build a `WHERE` clause dynamically from a list — useful when filters are driven by user input.
+Note: column names with dots must be quoted with backticks for SQLite compatibility.
 
 ```{r query_builder}
 q <- rs_read_query(
@@ -180,8 +181,18 @@ q <- rs_read_query(
 q <- rs_interpolate(
   q, conn,
   query_builder_params = list(
-    list(col_name = "Species",      operator = "=",  value = "setosa", wrap = FALSE),
-    list(col_name = "Sepal.Length", operator = ">",  value = 5,        wrap = FALSE)
+    list(
+      col_name = "Species",
+      operator = "=",
+      value = "setosa",
+      wrap = FALSE
+    ),
+    list(
+      col_name = "`Sepal.Length`",
+      operator = ">",
+      value = 5,
+      wrap = FALSE
+    )
   )
 )
 
@@ -300,7 +311,7 @@ conn4 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
 DBI::dbWriteTable(conn4, "iris", iris)
 
 result <- rs_read_query(
-    sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp AND Sepal.Length > ?min_len",
+    sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp AND `Sepal.Length` > ?min_len",
     method        = "DBI::dbGetQuery"
   ) |>
   rs_interpolate(

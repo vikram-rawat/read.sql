@@ -1,13 +1,18 @@
 # read SQL files ----------------------------------------------------------
-#' read a SQL file
+#' Read a SQL File or String
 #'
-#' @description Creates an object of class \code{sql_query} by reading an SQL file or accepting a raw string.
-#'              This object stores the SQL text and the execution method (e.g., "dbGetQuery").
+#' @description Creates an object of class \code{sql_query} by reading a \code{.sql} file
+#'   or accepting a raw SQL string. Exactly one of \code{filepath} or \code{sql_query_str}
+#'   must be supplied. This object stores the SQL text and the execution method,
+#'   and is passed to \code{\link{rs_interpolate}} and \code{\link{rs_execute}}.
 #'
-#' @param filepath Path to an SQL file containing a query.
-#' @param sql_query_str A proper SQL statement string. If provided, this is used instead of reading a file.
-#' @param method The name of the function to execute the query (e.g., "DBI::dbGetQuery", "read_adbc").
-#'               Defaults to "dbGetQuery".
+#' @param filepath Path to a \code{.sql} file. Used when \code{sql_query_str} is not provided.
+#' @param sql_query_str A raw SQL string. When supplied (non-empty), takes priority over \code{filepath}.
+#'   Useful for quick tests without creating a file.
+#' @param method The execution function to use when \code{\link{rs_execute}} is called.
+#'   Pass the full namespaced string (e.g., \code{"DBI::dbGetQuery"}, \code{"DBI::dbExecute"}).
+#'   Defaults to \code{"dbGetQuery"}. Can be overridden later in \code{\link{rs_execute}}
+#'   via \code{replace_exec_method}.
 #'
 #' @return An object of class \code{sql_query} containing the SQL text and execution method.
 #'
@@ -118,21 +123,24 @@ rs_get_sql_query <- function(sql_query) {
 }
 
 # generate_sql_statement -------------------------------------
-#' generate_sql_statement
+#' Build a SQL WHERE Clause Programmatically
 #'
-#' @description Constructs a new SQL query string by programmatically
-#'   adding a \code{WHERE} clause
-#'   and applying basic SQL escaping to prevent injection.
+#' @description Constructs a new SQL query string by appending a \code{WHERE} clause
+#'   built from a list of conditions. Applies basic single-quote escaping on string
+#'   values to reduce SQL injection risk. Intended for cases where filter conditions
+#'   are determined at runtime (e.g., driven by user input or config).
 #'
 #' @param sql_query A base SQL query string (e.g., "SELECT * FROM my_table").
 #'  It should typically not contain an existing \code{WHERE} clause.
-#' @param param_ls A list of lists, where each inner list defines a condition:
+#' @param param_ls A list of lists, where each inner list defines one \code{WHERE} condition:
 #' \itemize{
-#'   \item \strong{\code{col_name}}: The database column name.
-#'   \item \strong{\code{operator}}: The SQL operator (e.g., "=", ">", "IN").
-#'   \item \strong{\code{value}}: The value(s) for the comparison. Vectors are supported for "IN" clauses.
-#'   \item \strong{\code{wrap}}: A boolean indicating whether to wrap the entire value string in parentheses
-#'   (e.g., for use with \code{IN} operator).
+#'   \item \strong{\code{col_name}}: The column name as it appears in the database.
+#'     For columns with special characters (e.g., dots), wrap in backticks: \code{"`Sepal.Length`"}.
+#'   \item \strong{\code{operator}}: The SQL comparison operator: \code{"="}, \code{">"}, \code{"<"},
+#'     \code{">="}, \code{"<="}, \code{"!="}, or \code{"IN"}.
+#'   \item \strong{\code{value}}: The value(s) to compare against. Supply a vector for \code{IN} clauses.
+#'   \item \strong{\code{wrap}}: Set to \code{TRUE} when using \code{IN} with a vector of values.
+#'     This wraps the values in \code{('val1','val2')} format. Set to \code{FALSE} for scalar comparisons.
 #' }
 #'
 #' @return A character string containing the modified SQL statement with the added \code{WHERE} clause.
@@ -219,12 +227,15 @@ generate_sql_statement <- function(sql_query, param_ls) {
 #'  This is useful for non-data parameters like table names, schema names, or structural SQL elements.
 #'
 #' @param sql_query A base SQL query string (or an object that can be coerced to one).
-#' @param meta_query_params A named list where names correspond to the \code{\{placeholder\}}
-#'  and values are the replacement strings. Supports vector values
-#'  (e.g., for creating an "IN" list).
+#' @param meta_query_params A named list for replacing structural SQL placeholders in \code{\{\}}
+#'   curly braces — e.g., table names, column names, schema names. These cannot be handled
+#'   by \code{DBI::sqlInterpolate} (which only handles data values). Names must match the
+#'   placeholder text exactly. Vector values are expanded into a comma-separated list
+#'   (e.g., \code{c("a", "b")} becomes \code{'a', 'b'} — useful for \code{IN} clauses).
 #'
 #' @return A character string with all placeholders replaced.
 #'
+#' @keywords internal
 #' @importFrom stringi stri_replace_all_fixed stri_sprintf
 #'
 meta_sql_interpolate <- function(sql_query, meta_query_params) {
@@ -274,15 +285,10 @@ meta_sql_interpolate <- function(sql_query, meta_query_params) {
 #' @param query_params A named list of values for secure parameter substitution (e.g., replacing \code{?} or named placeholders).
 #'  These values are passed to \code{DBI::sqlInterpolate}.
 #' @param meta_query_params A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).
-#' @param query_builder_params A list of lists defining \code{WHERE} clauses to be programmatically added to the query
-#'  (see \code{\link{generate_sql_statement}} for structure).
-#' example:
-#'
-#' params <- list(
-#'   list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
-#'   list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
-#'   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
-#' )
+#' @param query_builder_params A list of condition lists for programmatically building a
+#'   \code{WHERE} clause. Each inner list follows the same structure as \code{param_ls}
+#'   in \code{\link{generate_sql_statement}}. Applied before \code{meta_query_params}
+#'   and \code{query_params} in the pipeline. Leave as \code{list()} to skip.
 #'
 #' @return A new \code{sql_query} object with the final, transformed SQL statement.
 #'
@@ -380,10 +386,16 @@ rs_interpolate <- function(
 #' @param replace_exec_method An optional character string to temporarily \strong{override} the
 #' execution method stored in the \code{sql_query} object. Use the
 #' full function string (e.g., \code{"DBI::dbExecute"}). Defaults to \code{NULL}.
-#' @param stmt_arg_name The name of the statement/query argument for custom functions
-#' (e.g., if a custom function is \code{my_exec(conn, query)}, this defaults to "statement").
-#' @param ... Additional arguments to be passed directly to the executing function.
-#' \strong{Note}: For custom methods, the connection object itself must be passed via \code{...}.
+#' @param stmt_arg_name The argument name used to pass the SQL string to a custom execution
+#'   function. Only relevant when \code{method} is not \code{DBI::dbGetQuery},
+#'   \code{DBI::dbExecute}, \code{read_adbc}, or \code{execute_adbc}. Defaults to
+#'   \code{"statement"}. Example: if your custom function signature is
+#'   \code{my_fn(conn, query = ...)}, set \code{stmt_arg_name = "query"}.
+#' @param ... Additional named arguments passed directly to the execution function.
+#'   For \strong{DBI} and \strong{ADBC} methods, the connection is handled automatically
+#'   — use \code{...} only for extra query parameters (e.g., \code{params}).
+#'   For \strong{custom methods}, you must pass the connection object here explicitly
+#'   (e.g., \code{conn = my_conn}).
 #'
 #' @return The result of the executed function (e.g., a data frame, integer count, or connection handle).
 #'
