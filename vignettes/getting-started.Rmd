@@ -1,0 +1,322 @@
+---
+title: "Getting Started with read.sql"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting Started with read.sql}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment  = "#>"
+)
+library(read.sql)
+```
+
+## Why read.sql?
+
+Embedding SQL inside R strings is messy and hard to maintain:
+
+```r
+# bad \u2014 hard to read, hard to hand off to a DBA
+query <- "SELECT * FROM iris WHERE Species = 'setosa' AND Sepal.Length > 5"
+```
+
+`read.sql` lets you keep SQL in `.sql` files and execute them directly from R.
+A DBA can edit the SQL without ever touching your R code.
+
+---
+
+## Setup
+
+```{r conn}
+conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+DBI::dbWriteTable(conn, "iris", iris)
+```
+
+---
+
+## 1. Read a Query
+
+`rs_read_query()` creates a `sql_query` object from a file or a raw string.
+
+```{r rs_read_query}
+# from a raw string (useful for quick tests)
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris LIMIT 3",
+  method        = "DBI::dbGetQuery"
+)
+
+print(q)
+```
+
+In a real project you would use a file:
+
+```r
+q <- rs_read_query(
+  filepath = "sql/get_iris.sql",
+  method   = "DBI::dbGetQuery"
+)
+```
+
+---
+
+## 2. Inspect the SQL (Debug / Log)
+
+`rs_get_sql_query()` extracts the raw SQL string — useful for logging before execution.
+
+```{r rs_get_sql_query}
+cat(rs_get_sql_query(q))
+```
+
+---
+
+## 3. Execute a Query
+
+`rs_execute()` runs the `sql_query` object against the connection.
+
+```{r rs_execute_read}
+# read \u2014 returns a data frame
+rs_execute(q, conn)
+```
+
+Use `method = "DBI::dbExecute"` for write operations:
+
+```{r rs_execute_write}
+q_write <- rs_read_query(
+  sql_query_str = "CREATE TABLE IF NOT EXISTS log (msg TEXT)",
+  method        = "DBI::dbExecute"
+)
+rs_execute(q_write, conn)
+```
+
+### Override method at runtime
+
+Reuse the same query object with a different execution method — no need to recreate it:
+
+```{r rs_execute_override}
+q_sel <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris LIMIT 1",
+  method        = "DBI::dbGetQuery"
+)
+
+# run as dbExecute instead
+rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute")
+```
+
+---
+
+## 4. Interpolate Parameters
+
+`rs_interpolate()` transforms the query through three optional pipelines:
+
+### 4a. `query_params` — safe value substitution
+
+Placeholders use `?name` syntax. Values are escaped by `DBI::sqlInterpolate` — safe against SQL injection.
+
+```{r query_params}
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris WHERE Species = ?sp",
+  method        = "DBI::dbGetQuery"
+)
+
+q <- rs_interpolate(q, conn, query_params = list(sp = "setosa"))
+
+cat(rs_get_sql_query(q))
+
+rs_execute(q, conn) |> head(3)
+```
+
+### 4b. `meta_query_params` — replace table / column names
+
+`DBI::sqlInterpolate` cannot replace structural SQL elements like table names.
+Use `{placeholder}` syntax for that:
+
+```{r meta_query_params}
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM {tbl} WHERE {col} = ?val",
+  method        = "DBI::dbGetQuery"
+)
+
+q <- rs_interpolate(
+  q, conn,
+  meta_query_params = list(tbl = "iris", col = "Species"),
+  query_params      = list(val = "virginica")
+)
+
+cat(rs_get_sql_query(q))
+
+rs_execute(q, conn) |> head(3)
+```
+
+Vector values in `meta_query_params` are expanded into a comma-separated list — handy for `IN` clauses:
+
+```{r meta_vector}
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris WHERE Species IN ({species})",
+  method        = "DBI::dbGetQuery"
+)
+
+q <- rs_interpolate(
+  q, conn,
+  meta_query_params = list(species = c("setosa", "virginica"))
+)
+
+cat(rs_get_sql_query(q))
+```
+
+### 4c. `query_builder_params` — programmatic WHERE clause
+
+Build a `WHERE` clause dynamically from a list — useful when filters are driven by user input:
+
+```{r query_builder}
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris",
+  method        = "DBI::dbGetQuery"
+)
+
+q <- rs_interpolate(
+  q, conn,
+  query_builder_params = list(
+    list(col_name = "Species",      operator = "=",  value = "setosa", wrap = FALSE),
+    list(col_name = "Sepal.Length", operator = ">",  value = 5,        wrap = FALSE)
+  )
+)
+
+cat(rs_get_sql_query(q))
+
+rs_execute(q, conn) |> head(3)
+```
+
+---
+
+## 5. Build WHERE Clauses Directly
+
+`generate_sql_statement()` is the engine behind `query_builder_params`.
+You can also call it directly on a plain SQL string:
+
+```{r generate_sql_statement}
+base_sql <- "SELECT * FROM iris"
+
+params <- list(
+  list(col_name = "Species",      operator = "=",  value = "setosa",            wrap = FALSE),
+  list(col_name = "Sepal.Length", operator = ">",  value = 5,                   wrap = FALSE),
+  list(col_name = "Species",      operator = "IN", value = c("setosa", "versicolor"), wrap = TRUE)
+)
+
+cat(generate_sql_statement(base_sql, params))
+```
+
+---
+
+## 6. Create a Connection
+
+`rs_create_conn()` wraps `DBI::dbConnect` and `pool::dbPool` so you can drive both from the same config list (e.g., from the `config` package):
+
+```r
+# config.yml
+# default:
+#   db:
+#     server:   localhost
+#     uid:      postgres
+#     pwd:      !expr Sys.getenv("DB_PWD")
+#     port:     5432
+#     database: mydb
+
+db_cfg <- config::get("db")
+
+# standard connection
+conn <- rs_create_conn(driver = RPostgres::Postgres(), param_list = db_cfg)
+
+# pool connection \u2014 recommended for Shiny / plumber
+pool <- rs_create_conn(driver = RPostgres::Postgres(), param_list = db_cfg, pool = TRUE)
+```
+
+For quick local testing with SQLite:
+
+```{r rs_create_conn}
+conn2 <- rs_create_conn(
+  driver     = RSQLite::SQLite(),
+  param_list = list(dbname = ":memory:")
+)
+DBI::dbDisconnect(conn2)
+```
+
+---
+
+## 7. Database Migrations
+
+`rs_migrate()` runs all `.sql` files in `sql/migrate/up` (or `down`) inside a **single transaction**.
+If any script fails, the entire transaction is rolled back automatically.
+
+```
+sql/
+  migrate/
+    up/
+      001_create_users.sql
+      002_create_orders.sql
+    down/
+      001_drop_users.sql
+```
+
+```{r rs_migrate}
+up_dir   <- file.path(tempdir(), "sql", "migrate", "up")
+down_dir <- file.path(tempdir(), "sql", "migrate", "down")
+dir.create(up_dir,   recursive = TRUE, showWarnings = FALSE)
+dir.create(down_dir, recursive = TRUE, showWarnings = FALSE)
+
+writeLines("CREATE TABLE users (id INTEGER, name TEXT);",  file.path(up_dir,   "001_users.sql"))
+writeLines("CREATE TABLE orders (id INTEGER, amt REAL);",  file.path(up_dir,   "002_orders.sql"))
+writeLines("DROP TABLE users;",                            file.path(down_dir, "001_users.sql"))
+
+withr::with_envvar(
+  list(rs_migrate_folder = file.path(tempdir(), "sql", "migrate")),
+  {
+    conn3 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+
+    # apply UP migrations
+    result_up <- rs_migrate(conn3, up = TRUE)
+    print(result_up)
+
+    # roll back with DOWN migrations
+    result_down <- rs_migrate(conn3, up = FALSE)
+    print(result_down)
+
+    DBI::dbDisconnect(conn3)
+  }
+)
+```
+
+---
+
+## Full Pipeline Example
+
+This is the typical end-to-end workflow in a real project:
+
+```{r full_pipeline}
+conn4 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+DBI::dbWriteTable(conn4, "iris", iris)
+
+result <- rs_read_query(
+    sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp AND Sepal.Length > ?min_len",
+    method        = "DBI::dbGetQuery"
+  ) |>
+  rs_interpolate(
+    sql_conn          = conn4,
+    meta_query_params = list(tbl = "iris"),
+    query_params      = list(sp = "virginica", min_len = 6.5)
+  ) |>
+  rs_execute(sql_conn = conn4)
+
+head(result, 5)
+
+DBI::dbDisconnect(conn4)
+```
+
+---
+
+```{r cleanup, include = FALSE}
+DBI::dbDisconnect(conn)
+```

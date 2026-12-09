@@ -28,12 +28,25 @@ adding a \code{WHERE} clause
 and applying basic SQL escaping to prevent injection.
 }
 \examples{
+# 1. simple equality + numeric filter
 base_sql <- "SELECT name, age FROM users"
 params <- list(
   list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
-  list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
-  list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+  list(col_name = "age", operator = ">", value = 30, wrap = FALSE)
 )
 generate_sql_statement(base_sql, params)
+
+# 2. IN clause with multiple values
+params2 <- list(
+  list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+)
+generate_sql_statement(base_sql, params2)
+
+# 3. combined — equality + IN
+params3 <- list(
+  list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
+  list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+)
+generate_sql_statement(base_sql, params3)
 
 }

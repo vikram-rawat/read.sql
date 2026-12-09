@@ -12,11 +12,22 @@
 #'
 #' @examples
 #' \donttest{
+#' # 1. standard DBI connection
 #' conn <- rs_create_conn(
 #'   driver = RSQLite::SQLite(),
 #'   param_list = list(dbname = ":memory:")
 #' )
 #' DBI::dbDisconnect(conn)
+#'
+#' # 2. pool connection — useful in Shiny / plumber APIs
+#' if (requireNamespace("pool", quietly = TRUE)) {
+#'   pool_conn <- rs_create_conn(
+#'     driver = RSQLite::SQLite(),
+#'     param_list = list(dbname = ":memory:"),
+#'     pool = TRUE
+#'   )
+#'   pool::poolClose(pool_conn)
+#' }
 #' }
 #'
 #' @importFrom DBI dbConnect

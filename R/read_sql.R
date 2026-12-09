@@ -12,8 +12,22 @@
 #' @return An object of class \code{sql_query} containing the SQL text and execution method.
 #'
 #' @examples
+#' # 1. from a raw SQL string
 #' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
 #' print(q)
+#'
+#' # 2. from a .sql file
+#' tmp <- tempfile(fileext = ".sql")
+#' writeLines("SELECT 2", tmp)
+#' q2 <- rs_read_query(filepath = tmp, method = "DBI::dbGetQuery")
+#' print(q2)
+#'
+#' # 3. default method is dbGetQuery — override for write operations
+#' q3 <- rs_read_query(
+#'   sql_query_str = "CREATE TABLE t (id INTEGER)",
+#'   method = "DBI::dbExecute"
+#' )
+#' print(q3)
 #'
 #' @export
 rs_read_query <- function(
@@ -55,8 +69,16 @@ rs_read_query <- function(
 #' @return Invisible \code{NULL}. Prints output to the console.
 #'
 #' @examples
+#' # 1. print a read query
 #' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
 #' print(q)
+#'
+#' # 2. print an execute query — method label changes
+#' q2 <- rs_read_query(
+#'   sql_query_str = "INSERT INTO t VALUES (1)",
+#'   method = "DBI::dbExecute"
+#' )
+#' print(q2)
 #'
 #' @export
 print.sql_query <- function(x, ...) {
@@ -77,8 +99,18 @@ print.sql_query <- function(x, ...) {
 #' @return A character string containing the SQL query.
 #'
 #' @examples
+#' # 1. extract raw SQL from a query object
 #' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
 #' rs_get_sql_query(q)
+#'
+#' # 2. useful for logging/debugging after interpolation
+#' \donttest{
+#' conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+#' q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
+#' q <- rs_interpolate(q, conn, query_params = list(val = 42))
+#' cat(rs_get_sql_query(q))  # prints: SELECT 42
+#' DBI::dbDisconnect(conn)
+#' }
 #'
 #' @export
 rs_get_sql_query <- function(sql_query) {
@@ -106,13 +138,26 @@ rs_get_sql_query <- function(sql_query) {
 #' @return A character string containing the modified SQL statement with the added \code{WHERE} clause.
 #'
 #' @examples
+#' # 1. simple equality + numeric filter
 #' base_sql <- "SELECT name, age FROM users"
 #' params <- list(
 #'   list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
-#'   list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
-#'   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+#'   list(col_name = "age", operator = ">", value = 30, wrap = FALSE)
 #' )
 #' generate_sql_statement(base_sql, params)
+#'
+#' # 2. IN clause with multiple values
+#' params2 <- list(
+#'   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+#' )
+#' generate_sql_statement(base_sql, params2)
+#'
+#' # 3. combined — equality + IN
+#' params3 <- list(
+#'   list(col_name = "name", operator = "=", value = "John", wrap = FALSE),
+#'   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
+#' )
+#' generate_sql_statement(base_sql, params3)
 #'
 #' @export
 generate_sql_statement <- function(sql_query, param_ls) {
@@ -244,8 +289,41 @@ meta_sql_interpolate <- function(sql_query, meta_query_params) {
 #' @examples
 #' \donttest{
 #' conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-#' q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
-#' q <- rs_interpolate(q, conn, query_params = list(val = 1))
+#' DBI::dbWriteTable(conn, "iris", iris)
+#'
+#' # 1. query_params — safe value substitution via DBI::sqlInterpolate
+#' q <- rs_read_query(
+#'   sql_query_str = "SELECT * FROM iris WHERE Species = ?sp",
+#'   method = "DBI::dbGetQuery"
+#' )
+#' q <- rs_interpolate(q, conn, query_params = list(sp = "setosa"))
+#' cat(rs_get_sql_query(q))
+#'
+#' # 2. meta_query_params — replace table/column names in {}
+#' q2 <- rs_read_query(
+#'   sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp",
+#'   method = "DBI::dbGetQuery"
+#' )
+#' q2 <- rs_interpolate(
+#'   q2, conn,
+#'   meta_query_params = list(tbl = "iris"),
+#'   query_params = list(sp = "setosa")
+#' )
+#' cat(rs_get_sql_query(q2))
+#'
+#' # 3. query_builder_params — programmatic WHERE clause
+#' q3 <- rs_read_query(
+#'   sql_query_str = "SELECT * FROM iris",
+#'   method = "DBI::dbGetQuery"
+#' )
+#' q3 <- rs_interpolate(
+#'   q3, conn,
+#'   query_builder_params = list(
+#'     list(col_name = "Species", operator = "=", value = "setosa", wrap = FALSE)
+#'   )
+#' )
+#' cat(rs_get_sql_query(q3))
+#'
 #' DBI::dbDisconnect(conn)
 #' }
 #'
@@ -312,8 +390,29 @@ rs_interpolate <- function(
 #' @examples
 #' \donttest{
 #' conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-#' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+#' DBI::dbWriteTable(conn, "iris", iris)
+#'
+#' # 1. read with DBI::dbGetQuery
+#' q <- rs_read_query(
+#'   sql_query_str = "SELECT * FROM iris LIMIT 5",
+#'   method = "DBI::dbGetQuery"
+#' )
 #' rs_execute(q, conn)
+#'
+#' # 2. write with DBI::dbExecute
+#' q2 <- rs_read_query(
+#'   sql_query_str = "CREATE TABLE t (id INTEGER)",
+#'   method = "DBI::dbExecute"
+#' )
+#' rs_execute(q2, conn)
+#'
+#' # 3. override method at runtime — same query object, different execution
+#' q3 <- rs_read_query(
+#'   sql_query_str = "SELECT * FROM iris LIMIT 1",
+#'   method = "DBI::dbGetQuery"
+#' )
+#' rs_execute(q3, conn, replace_exec_method = "DBI::dbExecute")
+#'
 #' DBI::dbDisconnect(conn)
 #' }
 #'

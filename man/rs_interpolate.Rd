@@ -43,8 +43,41 @@ of query building, meta-interpolation, and secure SQL interpolation.
 \examples{
 \donttest{
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
-q <- rs_interpolate(q, conn, query_params = list(val = 1))
+DBI::dbWriteTable(conn, "iris", iris)
+
+# 1. query_params — safe value substitution via DBI::sqlInterpolate
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris WHERE Species = ?sp",
+  method = "DBI::dbGetQuery"
+)
+q <- rs_interpolate(q, conn, query_params = list(sp = "setosa"))
+cat(rs_get_sql_query(q))
+
+# 2. meta_query_params — replace table/column names in {}
+q2 <- rs_read_query(
+  sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp",
+  method = "DBI::dbGetQuery"
+)
+q2 <- rs_interpolate(
+  q2, conn,
+  meta_query_params = list(tbl = "iris"),
+  query_params = list(sp = "setosa")
+)
+cat(rs_get_sql_query(q2))
+
+# 3. query_builder_params — programmatic WHERE clause
+q3 <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris",
+  method = "DBI::dbGetQuery"
+)
+q3 <- rs_interpolate(
+  q3, conn,
+  query_builder_params = list(
+    list(col_name = "Species", operator = "=", value = "setosa", wrap = FALSE)
+  )
+)
+cat(rs_get_sql_query(q3))
+
 DBI::dbDisconnect(conn)
 }
 

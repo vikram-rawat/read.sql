@@ -16,7 +16,17 @@ A character string containing the SQL query.
 Extracts and returns the raw SQL text string from a \code{sql_query} object.
 }
 \examples{
+# 1. extract raw SQL from a query object
 q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
 rs_get_sql_query(q)
+
+# 2. useful for logging/debugging after interpolation
+\donttest{
+conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
+q <- rs_interpolate(q, conn, query_params = list(val = 42))
+cat(rs_get_sql_query(q))  # prints: SELECT 42
+DBI::dbDisconnect(conn)
+}
 
 }

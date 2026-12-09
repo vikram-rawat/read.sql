@@ -22,7 +22,21 @@ Creates an object of class \code{sql_query} by reading an SQL file or accepting 
 This object stores the SQL text and the execution method (e.g., "dbGetQuery").
 }
 \examples{
+# 1. from a raw SQL string
 q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
 print(q)
+
+# 2. from a .sql file
+tmp <- tempfile(fileext = ".sql")
+writeLines("SELECT 2", tmp)
+q2 <- rs_read_query(filepath = tmp, method = "DBI::dbGetQuery")
+print(q2)
+
+# 3. default method is dbGetQuery — override for write operations
+q3 <- rs_read_query(
+  sql_query_str = "CREATE TABLE t (id INTEGER)",
+  method = "DBI::dbExecute"
+)
+print(q3)
 
 }

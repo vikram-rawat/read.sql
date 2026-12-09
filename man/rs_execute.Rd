@@ -39,8 +39,29 @@ for common DBI and ADBC methods for seamless integration.
 \examples{
 \donttest{
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+DBI::dbWriteTable(conn, "iris", iris)
+
+# 1. read with DBI::dbGetQuery
+q <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris LIMIT 5",
+  method = "DBI::dbGetQuery"
+)
 rs_execute(q, conn)
+
+# 2. write with DBI::dbExecute
+q2 <- rs_read_query(
+  sql_query_str = "CREATE TABLE t (id INTEGER)",
+  method = "DBI::dbExecute"
+)
+rs_execute(q2, conn)
+
+# 3. override method at runtime — same query object, different execution
+q3 <- rs_read_query(
+  sql_query_str = "SELECT * FROM iris LIMIT 1",
+  method = "DBI::dbGetQuery"
+)
+rs_execute(q3, conn, replace_exec_method = "DBI::dbExecute")
+
 DBI::dbDisconnect(conn)
 }
 

@@ -47,14 +47,33 @@ to enforce a consistent migration order.
 }
 \examples{
 \donttest{
-tmp <- file.path(tempdir(), "sql", "migrate", "up")
-dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
-writeLines("CREATE TABLE t (id INTEGER);", file.path(tmp, "001_init.sql"))
+# setup: temp migration folders
+up_dir   <- file.path(tempdir(), "sql", "migrate", "up")
+down_dir <- file.path(tempdir(), "sql", "migrate", "down")
+dir.create(up_dir,   recursive = TRUE, showWarnings = FALSE)
+dir.create(down_dir, recursive = TRUE, showWarnings = FALSE)
+
+writeLines("CREATE TABLE t (id INTEGER);",  file.path(up_dir,   "001_create.sql"))
+writeLines("CREATE TABLE t2 (id INTEGER);", file.path(up_dir,   "002_create.sql"))
+writeLines("DROP TABLE t;",                 file.path(down_dir, "001_drop.sql"))
+
 withr::with_envvar(
   list(rs_migrate_folder = file.path(tempdir(), "sql", "migrate")),
   {
     conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-    rs_migrate(conn)
+
+    # 1. run UP migrations — creates tables
+    rs_migrate(conn, up = TRUE)
+
+    # 2. run DOWN migrations — rolls back
+    rs_migrate(conn, up = FALSE)
+
+    # 3. pass explicit file list — skips auto-discovery
+    rs_migrate(
+      conn,
+      file_names = file.path(up_dir, "001_create.sql")
+    )
+
     DBI::dbDisconnect(conn)
   }
 )
