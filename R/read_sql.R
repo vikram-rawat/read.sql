@@ -146,7 +146,7 @@ rs_get_sql_query <- function(sql_query) {
 #'   \item \strong{\code{value}}: The value(s) to compare against. Supply a vector for \code{IN} clauses.
 #'   \item \strong{\code{wrap}}: Set to \code{TRUE} when using \code{IN} with a vector of values.
 #'     This wraps the values in \code{('val1','val2')} format. Set to \code{FALSE} for all
-#'     scalar comparisons (\code{="}, \code{>}, \code{<}, etc.). Note: numeric \code{IN} clauses
+#'     scalar comparisons (\code{=}, \code{>}, \code{<}, etc.). Note: numeric \code{IN} clauses
 #'     are not supported via \code{wrap = TRUE} — use \code{meta_query_params} for numeric vectors.
 #' }
 #'

@@ -3,12 +3,15 @@ adbc
 arg
 conn
 cran
+DBA
+dba
 dbExecute
 dbGetQuery
 dbSendStatement
 dbWithTransaction
 drv
 liket
+namespaced
 New
 params
 PostgreSQL
