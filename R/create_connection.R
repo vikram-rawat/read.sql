@@ -10,14 +10,23 @@
 #'
 #' @return db connection object
 #'
+#' @examples
+#' \donttest{
+#' conn <- rs_create_conn(
+#'   driver = RSQLite::SQLite(),
+#'   param_list = list(dbname = ":memory:")
+#' )
+#' DBI::dbDisconnect(conn)
+#' }
+#'
 #' @importFrom DBI dbConnect
 #'
 #' @export
 rs_create_conn <- function(
-    driver = NULL,
-    param_list,
-    pool = FALSE
-  ) {
+  driver = NULL,
+  param_list,
+  pool = FALSE
+) {
   if (is.null(param_list$drv)) {
     if (missing(driver)) {
       stop("Please provide a valid Driver")
@@ -35,7 +44,9 @@ rs_create_conn <- function(
 
   if (pool) {
     if (!requireNamespace("pool", quietly = TRUE)) {
-      stop("Package 'pool' is required for pool connections. Install it with: install.packages('pool')")
+      stop(
+        "Package 'pool' is required for pool connections. Install it with: install.packages('pool')"
+      )
     }
     conn <- do.call(pool::dbPool, param_list)
   } else {

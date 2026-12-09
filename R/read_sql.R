@@ -11,6 +11,10 @@
 #'
 #' @return An object of class \code{sql_query} containing the SQL text and execution method.
 #'
+#' @examples
+#' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+#' print(q)
+#'
 #' @export
 rs_read_query <- function(
   filepath,
@@ -50,6 +54,10 @@ rs_read_query <- function(
 #'
 #' @return Invisible \code{NULL}. Prints output to the console.
 #'
+#' @examples
+#' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+#' print(q)
+#'
 #' @export
 print.sql_query <- function(x, ...) {
   cat(
@@ -67,6 +75,11 @@ print.sql_query <- function(x, ...) {
 #' @param sql_query An object of class \code{sql_query}.
 #'
 #' @return A character string containing the SQL query.
+#'
+#' @examples
+#' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+#' rs_get_sql_query(q)
+#'
 #' @export
 rs_get_sql_query <- function(sql_query) {
   return(as.character(sql_query$sql_query))
@@ -99,9 +112,7 @@ rs_get_sql_query <- function(sql_query) {
 #'   list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
 #'   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
 #' )
-#' \dontrun{
 #' generate_sql_statement(base_sql, params)
-#' }
 #'
 #' @export
 generate_sql_statement <- function(sql_query, param_ls) {
@@ -230,6 +241,14 @@ meta_sql_interpolate <- function(sql_query, meta_query_params) {
 #'
 #' @return A new \code{sql_query} object with the final, transformed SQL statement.
 #'
+#' @examples
+#' \donttest{
+#' conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+#' q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
+#' q <- rs_interpolate(q, conn, query_params = list(val = 1))
+#' DBI::dbDisconnect(conn)
+#' }
+#'
 #' @importFrom DBI sqlInterpolate SQL
 #'
 #' @export
@@ -289,6 +308,14 @@ rs_interpolate <- function(
 #' \strong{Note}: For custom methods, the connection object itself must be passed via \code{...}.
 #'
 #' @return The result of the executed function (e.g., a data frame, integer count, or connection handle).
+#'
+#' @examples
+#' \donttest{
+#' conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+#' q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+#' rs_execute(q, conn)
+#' DBI::dbDisconnect(conn)
+#' }
 #'
 #' @export
 rs_execute <- function(

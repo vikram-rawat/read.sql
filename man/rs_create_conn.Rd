@@ -20,3 +20,13 @@ db connection object
 \description{
 This function just returns a db conn object by passing a config file data to it. You may optionally pass all the parameters as list too.
 }
+\examples{
+\donttest{
+conn <- rs_create_conn(
+  driver = RSQLite::SQLite(),
+  param_list = list(dbname = ":memory:")
+)
+DBI::dbDisconnect(conn)
+}
+
+}

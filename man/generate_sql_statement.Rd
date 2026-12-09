@@ -34,8 +34,6 @@ params <- list(
   list(col_name = "age", operator = ">", value = 30, wrap = FALSE),
   list(col_name = "status", operator = "IN", value = c("active", "pending"), wrap = TRUE)
 )
-\dontrun{
 generate_sql_statement(base_sql, params)
-}
 
 }

@@ -45,3 +45,19 @@ setting the environment variable
 \code{rs_migrate_folder}. The function sorts discovered files alphabetically
 to enforce a consistent migration order.
 }
+\examples{
+\donttest{
+tmp <- file.path(tempdir(), "sql", "migrate", "up")
+dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
+writeLines("CREATE TABLE t (id INTEGER);", file.path(tmp, "001_init.sql"))
+withr::with_envvar(
+  list(rs_migrate_folder = file.path(tempdir(), "sql", "migrate")),
+  {
+    conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+    rs_migrate(conn)
+    DBI::dbDisconnect(conn)
+  }
+)
+}
+
+}

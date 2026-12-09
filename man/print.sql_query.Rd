@@ -17,3 +17,8 @@ Invisible \code{NULL}. Prints output to the console.
 \description{
 This method provides a clean, formatted display of the SQL query and its intended execution method.
 }
+\examples{
+q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+print(q)
+
+}

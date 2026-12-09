@@ -40,3 +40,12 @@ A new \code{sql_query} object with the final, transformed SQL statement.
 The main function for transforming a base \code{sql_query} object through a pipeline
 of query building, meta-interpolation, and secure SQL interpolation.
 }
+\examples{
+\donttest{
+conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+q <- rs_read_query(sql_query_str = "SELECT ?val", method = "DBI::dbGetQuery")
+q <- rs_interpolate(q, conn, query_params = list(val = 1))
+DBI::dbDisconnect(conn)
+}
+
+}

@@ -36,3 +36,12 @@ the method specified either in the \code{sql_query} object or overridden
 by \code{replace_exec_method}. It automatically adjusts argument names
 for common DBI and ADBC methods for seamless integration.
 }
+\examples{
+\donttest{
+conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+rs_execute(q, conn)
+DBI::dbDisconnect(conn)
+}
+
+}

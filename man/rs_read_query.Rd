@@ -21,3 +21,8 @@ An object of class \code{sql_query} containing the SQL text and execution method
 Creates an object of class \code{sql_query} by reading an SQL file or accepting a raw string.
 This object stores the SQL text and the execution method (e.g., "dbGetQuery").
 }
+\examples{
+q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+print(q)
+
+}

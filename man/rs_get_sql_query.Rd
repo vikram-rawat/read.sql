@@ -15,3 +15,8 @@ A character string containing the SQL query.
 \description{
 Extracts and returns the raw SQL text string from a \code{sql_query} object.
 }
+\examples{
+q <- rs_read_query(sql_query_str = "SELECT 1", method = "DBI::dbGetQuery")
+rs_get_sql_query(q)
+
+}

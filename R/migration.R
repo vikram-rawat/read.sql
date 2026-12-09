@@ -29,6 +29,21 @@
 #'  and \code{execute} (the result of the execution,
 #'  typically the number of rows affected).
 #'
+#' @examples
+#' \donttest{
+#' tmp <- file.path(tempdir(), "sql", "migrate", "up")
+#' dir.create(tmp, recursive = TRUE, showWarnings = FALSE)
+#' writeLines("CREATE TABLE t (id INTEGER);", file.path(tmp, "001_init.sql"))
+#' withr::with_envvar(
+#'   list(rs_migrate_folder = file.path(tempdir(), "sql", "migrate")),
+#'   {
+#'     conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+#'     rs_migrate(conn)
+#'     DBI::dbDisconnect(conn)
+#'   }
+#' )
+#' }
+#'
 #' @importFrom DBI dbWithTransaction
 #'
 #' @export
@@ -83,7 +98,11 @@ rs_migrate <- function(
   final_result <- DBI::dbWithTransaction(
     sql_conn,
     {
-      message("Starting migration of ", length(file_names), " file(s) inside a transaction...")
+      message(
+        "Starting migration of ",
+        length(file_names),
+        " file(s) inside a transaction..."
+      )
 
       # Loop and Execute (Stopping on Error)
       for (i in seq_along(file_names)) {
