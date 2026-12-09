@@ -1,9 +1,12 @@
+
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
 # read.sql
 
 <!-- <img src='man/figures/' align="right" height="131.5" /></a> -->
+
 <!-- badges: start -->
+
 <!-- badges: end -->
 
 I believe SQL should be written in a seperate file that can be modified
@@ -17,10 +20,16 @@ recommend to use it whenever you have SQL files in your project.
 
 ## Installation
 
-It’s not on cran yet. The development version can be installed from
-[GitHub](https://github.com/) with:
+Install from CRAN:
 
-```r
+``` r
+install.packages("read.sql")
+```
+
+Or install the development version from [GitHub](https://github.com/)
+with:
+
+``` r
 # install.packages("devtools")
 devtools::install_github("vikram-rawat/read_sql_files")
 ```
@@ -29,9 +38,8 @@ devtools::install_github("vikram-rawat/read_sql_files")
 
 This is a basic example which shows you how to solve a common problem:
 
-```r
+``` r
 library(read.sql)
-## basic example code
 ```
 
 Always start with creating a config file for keeping all your basic
@@ -52,7 +60,7 @@ name in the YML file and also avoid using the password directly into Yml
 file. Use environment variable instead. read.sql have 1 function to
 create either a connection or a pool directly from this list.
 
-```r
+``` r
 
 dw <- config::get("datawarehouse")
 
@@ -73,7 +81,7 @@ connection. So I preferred to use them in the file.
 
 Then there are only 3 functions that remain
 
-```r
+``` r
 
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
 
@@ -85,9 +93,9 @@ code for later use or you can give it somebody who can optimize the
 code. An external file helps you write and maintain large SQL code. Now
 imagine you have a code like this.
 
-### get_sql_query
+### rs_read_query
 
-```sql
+``` sql
 
 select
   *
@@ -97,8 +105,10 @@ limit
   5
 ```
 
+<div class="knitsql-table">
+
 | Sepal.Length | Sepal.Width | Petal.Length | Petal.Width | Species |
-| -----------: | ----------: | -----------: | ----------: | :------ |
+|-------------:|------------:|-------------:|------------:|:--------|
 |          5.1 |         3.5 |          1.4 |         0.2 | setosa  |
 |          4.9 |         3.0 |          1.4 |         0.2 | setosa  |
 |          4.7 |         3.2 |          1.3 |         0.2 | setosa  |
@@ -107,13 +117,15 @@ limit
 
 5 records
 
+</div>
+
 In this case you can use the function like this
 
     query <- read.sql::rs_read_query(filepath = "path/to/sql/file", method = "DBI::dbGetQuery")
 
 Now suppose you have a query like this.
 
-```sql
+``` sql
 
 select
   *
@@ -125,8 +137,10 @@ where
   `Petal.Length` < 1.7
 ```
 
+<div class="knitsql-table">
+
 | Sepal.Length | Sepal.Width | Petal.Length | Petal.Width | Species |
-| -----------: | ----------: | -----------: | ----------: | :------ |
+|-------------:|------------:|-------------:|------------:|:--------|
 |          5.1 |         3.5 |          1.4 |         0.2 | setosa  |
 |          5.4 |         3.7 |          1.5 |         0.2 | setosa  |
 |          5.8 |         4.0 |          1.2 |         0.2 | setosa  |
@@ -140,10 +154,12 @@ where
 
 Displaying records 1 - 10
 
+</div>
+
 what if you want to make this query reuse able and use multiple
 parameters. You could use SQL interpolations like this.
 
-```sql
+``` sql
 
 select
   *
@@ -157,7 +173,7 @@ where
 
 and then you could use it in the function as this.
 
-```r
+``` r
 sql_query_object <- read.sql::rs_interpolate(
   sql_query = sql_query_object, # object created from rs_read_query function
   sql_conn = conn,
@@ -181,7 +197,7 @@ in the function `rs_interpolate` which will simply replace anything
 inside the `{}` curly brackets by matching it with named list. liket
 this
 
-```sql
+``` sql
 
 select
   *
@@ -199,7 +215,7 @@ where
 
 to run a query like this we need to pass 2 values like this.
 
-```r
+``` r
 
 query_obj <- read.sql::rs_interpolate(
   sql_query = sql_query_object, # object created from rs_read_query function
@@ -219,7 +235,57 @@ query_obj <- read.sql::rs_interpolate(
 )
 ```
 
-### get_sql_query (Inspection and Debugging)
+### query_builder_params (Programmatic WHERE Clause)
+
+Sometimes your filter conditions are not known until runtime — driven by
+user input, config, or application logic. `query_builder_params` in
+`rs_interpolate` lets you build a `WHERE` clause from a list instead of
+writing it in SQL.
+
+Each condition is a named list with exactly four fields:
+
+| Field | Type | Description |
+|----|----|----|
+| `col_name` | character | Column name. Wrap names with dots in backticks: `` "`Sepal.Length`" `` |
+| `operator` | character | SQL operator: `"="`, `">"`, `"<"`, `">="`, `"<="`, `"!="`, `"IN"` |
+| `value` | any | Value to compare against. Use a vector for `IN` clauses |
+| `wrap` | logical | `TRUE` for `IN` with a vector — wraps as `('a','b')`. `FALSE` for scalar comparisons |
+
+``` r
+params <- list(
+  list(col_name = "Species",        operator = "=",  value = "setosa",               wrap = FALSE),
+  list(col_name = "`Sepal.Length`", operator = ">",  value = 5,                      wrap = FALSE),
+  list(col_name = "Species",        operator = "IN", value = c("setosa","virginica"), wrap = TRUE)
+)
+
+query_obj <- read.sql::rs_interpolate(
+  sql_query            = sql_query_object,
+  sql_conn             = conn,
+  query_builder_params = params
+)
+```
+
+You can also call `generate_sql_statement()` directly on a plain SQL
+string:
+
+``` r
+base_sql <- "SELECT * FROM iris"
+
+params <- list(
+  list(col_name = "Species", operator = "=",  value = "setosa",                   wrap = FALSE),
+  list(col_name = "Species", operator = "IN", value = c("setosa", "versicolor"),  wrap = TRUE)
+)
+
+cat(read.sql::generate_sql_statement(base_sql, params))
+#> SELECT * FROM iris 
+#>  WHERE 1 = 1 
+#>  AND 
+#>     Species = 'setosa' 
+#>  AND 
+#>     Species IN ('setosa','versicolor')
+```
+
+### rs_get_sql_query (Inspection and Debugging)
 
 While rs_execute runs the query, the rs_get_sql_query function is
 perhaps the most important for development and quality assurance.
@@ -233,7 +299,7 @@ rs_get_sql_query provides a simple way to extract the final, fully
 prepared SQL string without actually connecting to or hitting the
 database.
 
-```r
+``` r
 
 # After reading and interpolating the query object:
 final_query_object <- read.sql::rs_interpolate(
@@ -282,7 +348,7 @@ connection object via the optional … arguments. It will only
 automatically pass the SQL statement using the argument name specified
 by stmt_arg_name (defaulting to “statement”).
 
-```r
+``` r
 # 1. DBI (Default Read) - Automatic Argument Handling
 query_obj_read <- read.sql::rs_read_query(
     filepath = "path/to/read.sql",
@@ -317,7 +383,7 @@ query_obj_custom |>
 # Executes: my_package::custom_exec_fn(conn_arg = conn, statement = SQL)
 ```
 
-#### Overriding the Execution Method
+# Overriding the Execution Method
 
 You can now easily switch execution methods at runtime using the
 replace_exec_method argument. This is useful, for example, if you want
@@ -325,11 +391,11 @@ to reuse a query file designed for reading (dbGetQuery) to perform a
 destructive action (dbExecute) without modifying the original sql_query
 object.
 
-##### Example: Switching from Read to Write
+### Example: Switching from Read to Write
 
 Suppose query_obj_read was created with method = “DBI::dbGetQuery”:
 
-```r
+``` r
 # Execute the query as a standard SELECT (default behavior)
 query_obj_read |>
     read.sql::rs_execute(sql_conn = conn)
@@ -358,7 +424,7 @@ If all scripts run successfully, the transaction is committed.
 If any script fails, the transaction is automatically rolled back,
 ensuring the database is left in its original, consistent state.
 
-```r
+``` r
 # Execute all scripts in the 'up' folder within a single transaction
 conn |>
   rs_migrate(

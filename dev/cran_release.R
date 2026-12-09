@@ -1,3 +1,7 @@
+# step 0 — rebuild README and vignette before every CRAN push
+devtools::build_readme()
+devtools::build_vignettes()
+
 # step 1
 devtools::test()
 

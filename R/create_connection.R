@@ -16,7 +16,8 @@
 #'   \code{pool::dbPool} — recommended for concurrent use in Shiny apps or plumber APIs.
 #'   Requires the \code{pool} package.
 #'
-#' @return db connection object
+#' @return A \code{DBI} connection object when \code{pool = FALSE}, or a
+#'   \code{pool} object when \code{pool = TRUE}.
 #'
 #' @examples
 #' \donttest{

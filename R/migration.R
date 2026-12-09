@@ -1,5 +1,4 @@
 # DB migration ----------------------------------------------------------
-# DB migration ----------------------------------------------------------
 #' Run Database Migration Scripts
 #'
 #' @description This function runs all SQL migration files found in the specified directory
@@ -20,10 +19,9 @@
 #' (e.g., \code{"DBI::dbExecute"} or \code{"adbc::execute_adbc"}).
 #'  Defaults to \code{"DBI::dbExecute"}.
 #'
-#' @details The base migration folder can be changed by
-#'  setting the environment variable
-#' \code{rs_migrate_folder}. The function sorts discovered files alphabetically
-#'  to enforce a consistent migration order.
+#' @details The base migration folder can be changed by setting the environment
+#'   variable \code{rs_migrate_folder}. The function sorts discovered files
+#'   alphabetically to enforce a consistent migration order.
 #'
 #' @return A data frame with two columns: \code{file_names}
 #' (the executed script names)
@@ -102,7 +100,7 @@ rs_migrate <- function(
   }
 
   if (length(file_names) == 0) {
-    message("Migration file list is empty: ", folder_path)
+    message("Migration file list is empty.")
     return(
       data.frame(
         file_names = character(0),

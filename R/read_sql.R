@@ -40,9 +40,12 @@ rs_read_query <- function(
   sql_query_str = "",
   method = "dbGetQuery"
 ) {
-  if (nchar(sql_query_str) > 1) {
+  if (nchar(sql_query_str) > 0) {
     sql_query <- sql_query_str
   } else {
+    if (!file.exists(filepath)) {
+      stop(sprintf("SQL file not found: %s", filepath))
+    }
     sql_query <- readChar(
       con = filepath,
       nchars = file.info(filepath)$size,
@@ -142,7 +145,9 @@ rs_get_sql_query <- function(sql_query) {
 #'     \code{">="}, \code{"<="}, \code{"!="}, or \code{"IN"}.
 #'   \item \strong{\code{value}}: The value(s) to compare against. Supply a vector for \code{IN} clauses.
 #'   \item \strong{\code{wrap}}: Set to \code{TRUE} when using \code{IN} with a vector of values.
-#'     This wraps the values in \code{('val1','val2')} format. Set to \code{FALSE} for scalar comparisons.
+#'     This wraps the values in \code{('val1','val2')} format. Set to \code{FALSE} for all
+#'     scalar comparisons (\code{="}, \code{>}, \code{<}, etc.). Note: numeric \code{IN} clauses
+#'     are not supported via \code{wrap = TRUE} — use \code{meta_query_params} for numeric vectors.
 #' }
 #'
 #' @return A character string containing the modified SQL statement with the added \code{WHERE} clause.
@@ -294,7 +299,12 @@ meta_sql_interpolate <- function(sql_query, meta_query_params) {
 #'   Uses \code{?name} placeholder syntax in the SQL string (e.g., \code{WHERE id = ?id}).
 #'   Values are escaped by \code{DBI::sqlInterpolate} — safe against SQL injection.
 #'   Example: \code{list(id = 42, status = "active")}.
-#' @param meta_query_params A named list of values for simple string replacement of meta-data placeholders (e.g., \code{\{table_name\}}).
+#' @param meta_query_params A named list for replacing structural SQL placeholders in \code{\{\}}
+#'   curly braces — e.g., table names, column names, schema names. These cannot be handled
+#'   by \code{DBI::sqlInterpolate} (which only handles data values). Names must match the
+#'   placeholder text exactly. Vector values are expanded into a comma-separated list
+#'   (e.g., \code{c("a", "b")} becomes \code{'a', 'b'} — useful for string \code{IN} clauses;
+#'   numeric vectors are unquoted). Example: \code{list(tbl = "iris", col = "Species")}.
 #' @param query_builder_params A list of condition lists for programmatically building a
 #'   \code{WHERE} clause at runtime. Each inner list must contain exactly four named elements:
 #'   \itemize{
