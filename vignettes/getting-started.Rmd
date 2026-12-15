@@ -35,7 +35,7 @@ A DBA can edit the SQL without ever touching your R code.
 
 ```{r conn}
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-DBI::dbWriteTable(conn, "iris", iris)
+invisible(DBI::dbWriteTable(conn, "iris", iris))
 ```
 
 ---
@@ -91,7 +91,7 @@ q_write <- rs_read_query(
   sql_query_str = "CREATE TABLE IF NOT EXISTS log (msg TEXT)",
   method        = "DBI::dbExecute"
 )
-rs_execute(q_write, conn)
+invisible(rs_execute(q_write, conn))
 ```
 
 ### Override method at runtime
@@ -105,7 +105,7 @@ q_sel <- rs_read_query(
 )
 
 # run as dbExecute instead
-rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute")
+invisible(rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute"))
 ```
 
 ---
@@ -325,7 +325,7 @@ This is the typical end-to-end workflow in a real project:
 
 ```{r full_pipeline}
 conn4 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-DBI::dbWriteTable(conn4, "iris", iris)
+invisible(DBI::dbWriteTable(conn4, "iris", iris))
 
 result <- rs_read_query(
     sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp AND `Sepal.Length` > ?min_len",
