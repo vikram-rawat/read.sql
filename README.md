@@ -3,7 +3,7 @@
 
 # read.sql
 
-<!-- <img src='man/figures/' align="right" height="131.5" /></a> -->
+<img src='man/figures/logo_read_sql.png' align="right" height="139" />
 
 <!-- badges: start -->
 
