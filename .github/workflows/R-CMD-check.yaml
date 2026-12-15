@@ -36,7 +36,7 @@ jobs:
           use-public-rspm: true
 
       - name: Restore renv library
-        run: Rscript -e 'install.packages("renv"); renv::settings$use.pak(TRUE); renv::restore()'
+        run: Rscript -e 'install.packages("renv"); options(renv.config.pak.enabled = TRUE); renv::restore()'
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
