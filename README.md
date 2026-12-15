@@ -34,7 +34,7 @@ with:
 
 ``` r
 # install.packages("devtools")
-devtools::install_github("vikram-rawat/read_sql_files")
+devtools::install_github("vikram-rawat/read.sql")
 ```
 
 ## Example
