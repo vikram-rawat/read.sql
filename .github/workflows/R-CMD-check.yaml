@@ -35,8 +35,8 @@ jobs:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
 
-      - name: Restore renv library
-        run: Rscript -e 'install.packages("renv"); options(renv.config.pak.enabled = TRUE); renv::restore()'
+      - name: Bootstrap cli for pak
+        run: Rscript -e 'install.packages("cli", repos = "https://cloud.r-project.org")'
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
