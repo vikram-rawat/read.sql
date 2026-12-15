@@ -355,7 +355,7 @@ touching your R code.</p>
 <div id="setup" class="section level2">
 <h2>Setup</h2>
 <div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>conn <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn, <span class="st">&quot;iris&quot;</span>, iris))</span></code></pre></div>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn, <span class="st">&quot;iris&quot;</span>, iris)</span></code></pre></div>
 <hr />
 </div>
 <div id="read-a-query" class="section level2">
@@ -403,7 +403,8 @@ against the connection.</p>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;CREATE TABLE IF NOT EXISTS log (msg TEXT)&quot;</span>,</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbExecute&quot;</span></span>
 <span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>)</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">rs_execute</span>(q_write, conn))</span></code></pre></div>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">rs_execute</span>(q_write, conn)</span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <div id="override-method-at-runtime" class="section level3">
 <h3>Override method at runtime</h3>
 <p>Reuse the same query object with a different execution method — no
@@ -414,7 +415,8 @@ need to recreate it:</p>
 <span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)</span>
 <span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
 <span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co"># run as dbExecute instead</span></span>
-<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">rs_execute</span>(q_sel, conn, <span class="at">replace_exec_method =</span> <span class="st">&quot;DBI::dbExecute&quot;</span>))</span></code></pre></div>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">rs_execute</span>(q_sel, conn, <span class="at">replace_exec_method =</span> <span class="st">&quot;DBI::dbExecute&quot;</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; [1] 0</span></span></code></pre></div>
 <hr />
 </div>
 </div>
@@ -592,7 +594,7 @@ list (e.g., from the <code>config</code> package):</p>
 <span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">driver     =</span> RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(),</span>
 <span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">param_list =</span> <span class="fu">list</span>(<span class="at">dbname =</span> <span class="st">&quot;:memory:&quot;</span>)</span>
 <span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>)</span>
-<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn2))</span></code></pre></div>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn2)</span></code></pre></div>
 <hr />
 </div>
 <div id="database-migrations" class="section level2">
@@ -617,41 +619,40 @@ transaction is rolled back automatically.</p>
 <span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;CREATE TABLE orders (id INTEGER, amt REAL);&quot;</span>,  <span class="fu">file.path</span>(up_dir,   <span class="st">&quot;002_orders.sql&quot;</span>))</span>
 <span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;DROP TABLE users;&quot;</span>,                            <span class="fu">file.path</span>(down_dir, <span class="st">&quot;001_users.sql&quot;</span>))</span>
 <span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
-<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>withr<span class="sc">::</span><span class="fu">with_envvar</span>(</span>
-<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">rs_migrate_folder =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;sql&quot;</span>, <span class="st">&quot;migrate&quot;</span>)),</span>
-<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>  {</span>
-<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>    conn3 <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
-<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a></span>
-<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>    <span class="co"># apply UP migrations</span></span>
-<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a>    result_up <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a>    <span class="fu">print</span>(result_up)</span>
-<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a></span>
-<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>    <span class="co"># roll back with DOWN migrations</span></span>
-<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a>    result_down <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a>    <span class="fu">print</span>(result_down)</span>
-<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a></span>
-<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a>    <span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn3))</span>
-<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a>  }</span>
-<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a>)</span>
-<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="co">#&gt; Starting migration of 2 file(s) inside a transaction...</span></span>
-<span id="cb17-27"><a href="#cb17-27" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/up/001_users.sql</span></span>
-<span id="cb17-28"><a href="#cb17-28" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/up/002_orders.sql</span></span>
-<span id="cb17-29"><a href="#cb17-29" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
-<span id="cb17-30"><a href="#cb17-30" tabindex="-1"></a><span class="co">#&gt;                                      file_names execute</span></span>
-<span id="cb17-31"><a href="#cb17-31" tabindex="-1"></a><span class="co">#&gt; 1  /tmp/Rtmpg7bb4U/sql/migrate/up/001_users.sql       0</span></span>
-<span id="cb17-32"><a href="#cb17-32" tabindex="-1"></a><span class="co">#&gt; 2 /tmp/Rtmpg7bb4U/sql/migrate/up/002_orders.sql       0</span></span>
-<span id="cb17-33"><a href="#cb17-33" tabindex="-1"></a><span class="co">#&gt; Starting migration of 1 file(s) inside a transaction...</span></span>
-<span id="cb17-34"><a href="#cb17-34" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/down/001_users.sql</span></span>
-<span id="cb17-35"><a href="#cb17-35" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
-<span id="cb17-36"><a href="#cb17-36" tabindex="-1"></a><span class="co">#&gt;                                       file_names execute</span></span>
-<span id="cb17-37"><a href="#cb17-37" tabindex="-1"></a><span class="co">#&gt; 1 /tmp/Rtmpg7bb4U/sql/migrate/down/001_users.sql       0</span></span></code></pre></div>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>conn3 <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>withr<span class="sc">::</span><span class="fu">with_envvar</span>(</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">rs_migrate_folder =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;sql&quot;</span>, <span class="st">&quot;migrate&quot;</span>)),</span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a>  {</span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>    result_up <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a>    <span class="fu">print</span>(result_up)</span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a></span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a>    <span class="co"># roll back with DOWN migrations</span></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>    result_down <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a>    <span class="fu">print</span>(result_down)</span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a>  }</span>
+<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a>)</span>
+<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a><span class="co">#&gt; Starting migration of 2 file(s) inside a transaction...</span></span>
+<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/RtmpAoDml5/sql/migrate/up/001_users.sql</span></span>
+<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/RtmpAoDml5/sql/migrate/up/002_orders.sql</span></span>
+<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
+<span id="cb17-27"><a href="#cb17-27" tabindex="-1"></a><span class="co">#&gt;                                      file_names execute</span></span>
+<span id="cb17-28"><a href="#cb17-28" tabindex="-1"></a><span class="co">#&gt; 1  /tmp/RtmpAoDml5/sql/migrate/up/001_users.sql       0</span></span>
+<span id="cb17-29"><a href="#cb17-29" tabindex="-1"></a><span class="co">#&gt; 2 /tmp/RtmpAoDml5/sql/migrate/up/002_orders.sql       0</span></span>
+<span id="cb17-30"><a href="#cb17-30" tabindex="-1"></a><span class="co">#&gt; Starting migration of 1 file(s) inside a transaction...</span></span>
+<span id="cb17-31"><a href="#cb17-31" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/RtmpAoDml5/sql/migrate/down/001_users.sql</span></span>
+<span id="cb17-32"><a href="#cb17-32" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
+<span id="cb17-33"><a href="#cb17-33" tabindex="-1"></a><span class="co">#&gt;                                       file_names execute</span></span>
+<span id="cb17-34"><a href="#cb17-34" tabindex="-1"></a><span class="co">#&gt; 1 /tmp/RtmpAoDml5/sql/migrate/down/001_users.sql       0</span></span>
+<span id="cb17-35"><a href="#cb17-35" tabindex="-1"></a></span>
+<span id="cb17-36"><a href="#cb17-36" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn3))</span></code></pre></div>
 <hr />
 </div>
 <div id="full-pipeline-example" class="section level2">
 <h2>Full Pipeline Example</h2>
 <p>This is the typical end-to-end workflow in a real project:</p>
 <div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>conn4 <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
-<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn4, <span class="st">&quot;iris&quot;</span>, iris))</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn4, <span class="st">&quot;iris&quot;</span>, iris)</span>
 <span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
 <span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
 <span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>    <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM {tbl} WHERE Species = ?sp AND `Sepal.Length` &gt; ?min_len&quot;</span>,</span>
@@ -672,7 +673,7 @@ transaction is rolled back automatically.</p>
 <span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="co">#&gt; 4          6.7         2.5          5.8         1.8 virginica</span></span>
 <span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co">#&gt; 5          7.2         3.6          6.1         2.5 virginica</span></span>
 <span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a></span>
-<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn4))</span></code></pre></div>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a>DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn4)</span></code></pre></div>
 <hr />
 </div>
 

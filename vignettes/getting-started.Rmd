@@ -5,7 +5,6 @@ vignette: >
   %\VignetteIndexEntry{Getting Started with read.sql}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
-  %\VignetteDepends{DBI,RSQLite,withr}
 ---
 
 <img src='../man/figures/logo_read_sql.png' align="right" height="139" />
@@ -13,8 +12,7 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment  = "#>",
-  purl     = FALSE
+  comment  = "#>"
 )
 library(read.sql)
 ```
@@ -37,7 +35,7 @@ A DBA can edit the SQL without ever touching your R code.
 
 ```{r conn}
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-invisible(DBI::dbWriteTable(conn, "iris", iris))
+DBI::dbWriteTable(conn, "iris", iris)
 ```
 
 ---
@@ -93,7 +91,7 @@ q_write <- rs_read_query(
   sql_query_str = "CREATE TABLE IF NOT EXISTS log (msg TEXT)",
   method        = "DBI::dbExecute"
 )
-invisible(rs_execute(q_write, conn))
+rs_execute(q_write, conn)
 ```
 
 ### Override method at runtime
@@ -107,7 +105,7 @@ q_sel <- rs_read_query(
 )
 
 # run as dbExecute instead
-invisible(rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute"))
+rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute")
 ```
 
 ---
@@ -271,7 +269,7 @@ conn2 <- rs_create_conn(
   driver     = RSQLite::SQLite(),
   param_list = list(dbname = ":memory:")
 )
-invisible(DBI::dbDisconnect(conn2))
+DBI::dbDisconnect(conn2)
 ```
 
 ---
@@ -326,7 +324,7 @@ This is the typical end-to-end workflow in a real project:
 
 ```{r full_pipeline}
 conn4 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-invisible(DBI::dbWriteTable(conn4, "iris", iris))
+DBI::dbWriteTable(conn4, "iris", iris)
 
 result <- rs_read_query(
     sql_query_str = "SELECT * FROM {tbl} WHERE Species = ?sp AND `Sepal.Length` > ?min_len",
@@ -341,11 +339,11 @@ result <- rs_read_query(
 
 head(result, 5)
 
-invisible(DBI::dbDisconnect(conn4))
+DBI::dbDisconnect(conn4)
 ```
 
 ---
 
 ```{r cleanup, include = FALSE}
-invisible(DBI::dbDisconnect(conn))
+DBI::dbDisconnect(conn)
 ```
