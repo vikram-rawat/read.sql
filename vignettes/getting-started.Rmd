@@ -5,6 +5,7 @@ vignette: >
   %\VignetteIndexEntry{Getting Started with read.sql}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
+  %\VignetteDepends{DBI,RSQLite,withr}
 ---
 
 <img src='../man/figures/logo_read_sql.png' align="right" height="139" />
@@ -12,7 +13,8 @@ vignette: >
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE,
-  comment  = "#>"
+  comment  = "#>",
+  purl     = FALSE
 )
 library(read.sql)
 ```
