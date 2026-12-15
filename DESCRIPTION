@@ -15,9 +15,10 @@ Description: Writing SQL into character strings is hard to maintain and difficul
 License: GPL (>= 3)
 URL: https://github.com/vikram-rawat/read.sql
 BugReports: https://github.com/vikram-rawat/read.sql/issues
+Language: en-US
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-Depends: R (>= 4.2.0)
+Depends: R (>= 4.3.0)
 Imports:
     DBI,
     stringi,

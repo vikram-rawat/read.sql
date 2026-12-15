@@ -18,7 +18,8 @@ knitr::opts_chunk$set(
 <!-- <img src='man/figures/' align="right" height="131.5" /></a> -->
 
 <!-- badges: start -->
-
+[![CRAN status](https://www.r-pkg.org/badges/version/read.sql)](https://CRAN.R-project.org/package=read.sql)
+[![R-CMD-check](https://github.com/vikram-rawat/read.sql/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/vikram-rawat/read.sql/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 I believe SQL should be written in a seperate file that can be modified later easily instead of a string variable that we all are used to. It also helps you add a proper DB admin into the team who can modify queries without ever learning R. This package consists of few very simple functions that I have been using in my projects for very long and I see myself rewriting them again and again. This package doesn't have any dependencies that is not useful while talking to a DB. I would recommend to use it whenever you have SQL files in your project.

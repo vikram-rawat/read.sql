@@ -7,6 +7,9 @@
 
 <!-- badges: start -->
 
+[![CRAN
+status](https://www.r-pkg.org/badges/version/read.sql)](https://CRAN.R-project.org/package=read.sql)
+[![R-CMD-check](https://github.com/vikram-rawat/read.sql/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/vikram-rawat/read.sql/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 I believe SQL should be written in a seperate file that can be modified

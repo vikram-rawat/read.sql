@@ -7,12 +7,11 @@
 ^README\.Rmd$
 ^CRAN-SUBMISSION$
 ^cran-comments\.md$
-
 ^\.git$
 ^\.github$
 ^\.DS_Store$
 ^\.renvignore$
-
 dev/*
 ^doc$
 ^Meta$
+^\.RData$
