@@ -299,22 +299,21 @@ writeLines("CREATE TABLE users (id INTEGER, name TEXT);",  file.path(up_dir,   "
 writeLines("CREATE TABLE orders (id INTEGER, amt REAL);",  file.path(up_dir,   "002_orders.sql"))
 writeLines("DROP TABLE users;",                            file.path(down_dir, "001_users.sql"))
 
+conn3 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
+
 withr::with_envvar(
   list(rs_migrate_folder = file.path(tempdir(), "sql", "migrate")),
   {
-    conn3 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
-
-    # apply UP migrations
     result_up <- rs_migrate(conn3, up = TRUE)
     print(result_up)
 
     # roll back with DOWN migrations
     result_down <- rs_migrate(conn3, up = FALSE)
     print(result_down)
-
-    invisible(DBI::dbDisconnect(conn3))
   }
 )
+
+invisible(DBI::dbDisconnect(conn3))
 ```
 
 ---

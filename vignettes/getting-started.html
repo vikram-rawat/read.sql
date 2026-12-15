@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+
+
+<title>Getting Started with read.sql</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Getting Started with read.sql</h1>
+
+
+
+<p><img role="img" src="data:image/png;base64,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" align="right" height="139" /></p>
+<div id="why-read.sql" class="section level2">
+<h2>Why read.sql?</h2>
+<p>Embedding SQL inside R strings is messy and hard to maintain:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># bad \u2014 hard to read, hard to hand off to a DBA</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>query <span class="ot">&lt;-</span> <span class="st">&quot;SELECT * FROM iris WHERE Species = &#39;setosa&#39; AND Sepal.Length &gt; 5&quot;</span></span></code></pre></div>
+<p><code>read.sql</code> lets you keep SQL in <code>.sql</code> files
+and execute them directly from R. A DBA can edit the SQL without ever
+touching your R code.</p>
+<hr />
+</div>
+<div id="setup" class="section level2">
+<h2>Setup</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>conn <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn, <span class="st">&quot;iris&quot;</span>, iris))</span></code></pre></div>
+<hr />
+</div>
+<div id="read-a-query" class="section level2">
+<h2>1. Read a Query</h2>
+<p><code>rs_read_query()</code> creates a <code>sql_query</code> object
+from a file or a raw string.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># from a raw string (useful for quick tests)</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM iris LIMIT 3&quot;</span>,</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>)</span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="fu">print</span>(q)</span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; </span></span>
+<span id="cb3-9"><a href="#cb3-9" tabindex="-1"></a><span class="co">#&gt;  DBI::dbGetQuery ==&gt; </span></span>
+<span id="cb3-10"><a href="#cb3-10" tabindex="-1"></a><span class="co">#&gt; --------------------- </span></span>
+<span id="cb3-11"><a href="#cb3-11" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris LIMIT 3---------------------</span></span></code></pre></div>
+<p>In a real project you would use a file:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>  <span class="at">filepath =</span> <span class="st">&quot;sql/get_iris.sql&quot;</span>,</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>  <span class="at">method   =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a>)</span></code></pre></div>
+<hr />
+</div>
+<div id="inspect-the-sql-debug-log" class="section level2">
+<h2>2. Inspect the SQL (Debug / Log)</h2>
+<p><code>rs_get_sql_query()</code> extracts the raw SQL string — useful
+for logging before execution.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">rs_get_sql_query</span>(q))</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris LIMIT 3</span></span></code></pre></div>
+<hr />
+</div>
+<div id="execute-a-query" class="section level2">
+<h2>3. Execute a Query</h2>
+<p><code>rs_execute()</code> runs the <code>sql_query</code> object
+against the connection.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># read \u2014 returns a data frame</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">rs_execute</span>(q, conn)</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt; 1          5.1         3.5          1.4         0.2  setosa</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 2          4.9         3.0          1.4         0.2  setosa</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 3          4.7         3.2          1.3         0.2  setosa</span></span></code></pre></div>
+<p>Use <code>method = &quot;DBI::dbExecute&quot;</code> for write operations:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>q_write <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;CREATE TABLE IF NOT EXISTS log (msg TEXT)&quot;</span>,</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbExecute&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>)</span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">rs_execute</span>(q_write, conn))</span></code></pre></div>
+<div id="override-method-at-runtime" class="section level3">
+<h3>Override method at runtime</h3>
+<p>Reuse the same query object with a different execution method — no
+need to recreate it:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>q_sel <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM iris LIMIT 1&quot;</span>,</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a>)</span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co"># run as dbExecute instead</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="fu">invisible</span>(<span class="fu">rs_execute</span>(q_sel, conn, <span class="at">replace_exec_method =</span> <span class="st">&quot;DBI::dbExecute&quot;</span>))</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="interpolate-parameters" class="section level2">
+<h2>4. Interpolate Parameters</h2>
+<p><code>rs_interpolate()</code> transforms the query through three
+optional pipelines:</p>
+<div id="a.-query_params-safe-value-substitution" class="section level3">
+<h3>4a. <code>query_params</code> — safe value substitution</h3>
+<p>Placeholders use <code>?name</code> syntax. Values are escaped by
+<code>DBI::sqlInterpolate</code> — safe against SQL injection.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM iris WHERE Species = ?sp&quot;</span>,</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>)</span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_interpolate</span>(q, conn, <span class="at">query_params =</span> <span class="fu">list</span>(<span class="at">sp =</span> <span class="st">&quot;setosa&quot;</span>))</span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">rs_get_sql_query</span>(q))</span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris WHERE Species = &#39;setosa&#39;</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a></span>
+<span id="cb9-11"><a href="#cb9-11" tabindex="-1"></a><span class="fu">rs_execute</span>(q, conn) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span>
+<span id="cb9-12"><a href="#cb9-12" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb9-13"><a href="#cb9-13" tabindex="-1"></a><span class="co">#&gt; 1          5.1         3.5          1.4         0.2  setosa</span></span>
+<span id="cb9-14"><a href="#cb9-14" tabindex="-1"></a><span class="co">#&gt; 2          4.9         3.0          1.4         0.2  setosa</span></span>
+<span id="cb9-15"><a href="#cb9-15" tabindex="-1"></a><span class="co">#&gt; 3          4.7         3.2          1.3         0.2  setosa</span></span></code></pre></div>
+</div>
+<div id="b.-meta_query_params-replace-table-column-names" class="section level3">
+<h3>4b. <code>meta_query_params</code> — replace table / column
+names</h3>
+<p><code>DBI::sqlInterpolate</code> cannot replace structural SQL
+elements like table names. Use <code>{placeholder}</code> syntax for
+that:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM {tbl} WHERE {col} = ?val&quot;</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>)</span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_interpolate</span>(</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>  q, conn,</span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>  <span class="at">meta_query_params =</span> <span class="fu">list</span>(<span class="at">tbl =</span> <span class="st">&quot;iris&quot;</span>, <span class="at">col =</span> <span class="st">&quot;Species&quot;</span>),</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a>  <span class="at">query_params      =</span> <span class="fu">list</span>(<span class="at">val =</span> <span class="st">&quot;virginica&quot;</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a></span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">rs_get_sql_query</span>(q))</span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris WHERE Species = &#39;virginica&#39;</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" tabindex="-1"></a><span class="fu">rs_execute</span>(q, conn) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width   Species</span></span>
+<span id="cb10-17"><a href="#cb10-17" tabindex="-1"></a><span class="co">#&gt; 1          6.3         3.3          6.0         2.5 virginica</span></span>
+<span id="cb10-18"><a href="#cb10-18" tabindex="-1"></a><span class="co">#&gt; 2          5.8         2.7          5.1         1.9 virginica</span></span>
+<span id="cb10-19"><a href="#cb10-19" tabindex="-1"></a><span class="co">#&gt; 3          7.1         3.0          5.9         2.1 virginica</span></span></code></pre></div>
+<p>Vector values in <code>meta_query_params</code> are expanded into a
+comma-separated list — handy for <code>IN</code> clauses:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM iris WHERE Species IN ({species})&quot;</span>,</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>)</span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_interpolate</span>(</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>  q, conn,</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>  <span class="at">meta_query_params =</span> <span class="fu">list</span>(<span class="at">species =</span> <span class="fu">c</span>(<span class="st">&quot;setosa&quot;</span>, <span class="st">&quot;virginica&quot;</span>))</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">rs_get_sql_query</span>(q))</span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris WHERE Species IN (&#39;setosa&#39;, &#39;virginica&#39;)</span></span></code></pre></div>
+</div>
+<div id="c.-query_builder_params-programmatic-where-clause" class="section level3">
+<h3>4c. <code>query_builder_params</code> — programmatic WHERE
+clause</h3>
+<p>Build a <code>WHERE</code> clause dynamically from a list — useful
+when filters are driven by user input. Note: column names with dots must
+be quoted with backticks for SQLite compatibility.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM iris&quot;</span>,</span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a>q <span class="ot">&lt;-</span> <span class="fu">rs_interpolate</span>(</span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a>  q, conn,</span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a>  <span class="at">query_builder_params =</span> <span class="fu">list</span>(</span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>    <span class="fu">list</span>(</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>      <span class="at">col_name =</span> <span class="st">&quot;Species&quot;</span>,</span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>      <span class="at">operator =</span> <span class="st">&quot;=&quot;</span>,</span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>      <span class="at">value =</span> <span class="st">&quot;setosa&quot;</span>,</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a>      <span class="at">wrap =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a>    ),</span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>    <span class="fu">list</span>(</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a>      <span class="at">col_name =</span> <span class="st">&quot;`Sepal.Length`&quot;</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a>      <span class="at">operator =</span> <span class="st">&quot;&gt;&quot;</span>,</span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>      <span class="at">value =</span> <span class="dv">5</span>,</span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a>      <span class="at">wrap =</span> <span class="cn">FALSE</span></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a>    )</span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a>  )</span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a>)</span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a></span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">rs_get_sql_query</span>(q))</span>
+<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris </span></span>
+<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a><span class="co">#&gt;  WHERE 1 = 1 </span></span>
+<span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a><span class="co">#&gt;  AND </span></span>
+<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="co">#&gt;     Species = &#39;setosa&#39; </span></span>
+<span id="cb12-29"><a href="#cb12-29" tabindex="-1"></a><span class="co">#&gt;  AND </span></span>
+<span id="cb12-30"><a href="#cb12-30" tabindex="-1"></a><span class="co">#&gt;     `Sepal.Length` &gt; 5</span></span>
+<span id="cb12-31"><a href="#cb12-31" tabindex="-1"></a></span>
+<span id="cb12-32"><a href="#cb12-32" tabindex="-1"></a><span class="fu">rs_execute</span>(q, conn) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">3</span>)</span>
+<span id="cb12-33"><a href="#cb12-33" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb12-34"><a href="#cb12-34" tabindex="-1"></a><span class="co">#&gt; 1          5.1         3.5          1.4         0.2  setosa</span></span>
+<span id="cb12-35"><a href="#cb12-35" tabindex="-1"></a><span class="co">#&gt; 2          5.4         3.9          1.7         0.4  setosa</span></span>
+<span id="cb12-36"><a href="#cb12-36" tabindex="-1"></a><span class="co">#&gt; 3          5.4         3.7          1.5         0.2  setosa</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="build-where-clauses-directly" class="section level2">
+<h2>5. Build WHERE Clauses Directly</h2>
+<p><code>generate_sql_statement()</code> is the engine behind
+<code>query_builder_params</code>. You can also call it directly on a
+plain SQL string:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>base_sql <span class="ot">&lt;-</span> <span class="st">&quot;SELECT * FROM iris&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>params <span class="ot">&lt;-</span> <span class="fu">list</span>(</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    <span class="at">col_name =</span> <span class="st">&quot;Species&quot;</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>    <span class="at">operator =</span> <span class="st">&quot;=&quot;</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>    <span class="at">value =</span> <span class="st">&quot;setosa&quot;</span>,</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>    <span class="at">wrap =</span> <span class="cn">FALSE</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>  ),</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>    <span class="at">col_name =</span> <span class="st">&quot;Sepal.Length&quot;</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a>    <span class="at">operator =</span> <span class="st">&quot;&gt;&quot;</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a>    <span class="at">value =</span> <span class="dv">5</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a>    <span class="at">wrap =</span> <span class="cn">FALSE</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a>  ),</span>
+<span id="cb13-16"><a href="#cb13-16" tabindex="-1"></a>  <span class="fu">list</span>(</span>
+<span id="cb13-17"><a href="#cb13-17" tabindex="-1"></a>    <span class="at">col_name =</span> <span class="st">&quot;Species&quot;</span>,</span>
+<span id="cb13-18"><a href="#cb13-18" tabindex="-1"></a>    <span class="at">operator =</span> <span class="st">&quot;IN&quot;</span>,</span>
+<span id="cb13-19"><a href="#cb13-19" tabindex="-1"></a>    <span class="at">value =</span> <span class="fu">c</span>(<span class="st">&quot;setosa&quot;</span>, <span class="st">&quot;versicolor&quot;</span>),</span>
+<span id="cb13-20"><a href="#cb13-20" tabindex="-1"></a>    <span class="at">wrap =</span> <span class="cn">TRUE</span></span>
+<span id="cb13-21"><a href="#cb13-21" tabindex="-1"></a>  )</span>
+<span id="cb13-22"><a href="#cb13-22" tabindex="-1"></a>)</span>
+<span id="cb13-23"><a href="#cb13-23" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="#cb13-24" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">generate_sql_statement</span>(base_sql, params))</span>
+<span id="cb13-25"><a href="#cb13-25" tabindex="-1"></a><span class="co">#&gt; SELECT * FROM iris </span></span>
+<span id="cb13-26"><a href="#cb13-26" tabindex="-1"></a><span class="co">#&gt;  WHERE 1 = 1 </span></span>
+<span id="cb13-27"><a href="#cb13-27" tabindex="-1"></a><span class="co">#&gt;  AND </span></span>
+<span id="cb13-28"><a href="#cb13-28" tabindex="-1"></a><span class="co">#&gt;     Species = &#39;setosa&#39; </span></span>
+<span id="cb13-29"><a href="#cb13-29" tabindex="-1"></a><span class="co">#&gt;  AND </span></span>
+<span id="cb13-30"><a href="#cb13-30" tabindex="-1"></a><span class="co">#&gt;     Sepal.Length &gt; 5 </span></span>
+<span id="cb13-31"><a href="#cb13-31" tabindex="-1"></a><span class="co">#&gt;  AND </span></span>
+<span id="cb13-32"><a href="#cb13-32" tabindex="-1"></a><span class="co">#&gt;     Species IN (&#39;setosa&#39;,&#39;versicolor&#39;)</span></span></code></pre></div>
+<hr />
+</div>
+<div id="create-a-connection" class="section level2">
+<h2>6. Create a Connection</h2>
+<p><code>rs_create_conn()</code> wraps <code>DBI::dbConnect</code> and
+<code>pool::dbPool</code> so you can drive both from the same config
+list (e.g., from the <code>config</code> package):</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># config.yml</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co"># default:</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#   db:</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#     server:   localhost</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#     uid:      postgres</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#     pwd:      !expr Sys.getenv(&quot;DB_PWD&quot;)</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a><span class="co">#     port:     5432</span></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co">#     database: mydb</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>db_cfg <span class="ot">&lt;-</span> config<span class="sc">::</span><span class="fu">get</span>(<span class="st">&quot;db&quot;</span>)</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a><span class="co"># standard connection</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>conn <span class="ot">&lt;-</span> <span class="fu">rs_create_conn</span>(<span class="at">driver =</span> RPostgres<span class="sc">::</span><span class="fu">Postgres</span>(), <span class="at">param_list =</span> db_cfg)</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co"># pool connection \u2014 recommended for Shiny / plumber</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>pool <span class="ot">&lt;-</span> <span class="fu">rs_create_conn</span>(<span class="at">driver =</span> RPostgres<span class="sc">::</span><span class="fu">Postgres</span>(), <span class="at">param_list =</span> db_cfg, <span class="at">pool =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+<p>For quick local testing with SQLite:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a>conn2 <span class="ot">&lt;-</span> <span class="fu">rs_create_conn</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>  <span class="at">driver     =</span> RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(),</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="at">param_list =</span> <span class="fu">list</span>(<span class="at">dbname =</span> <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn2))</span></code></pre></div>
+<hr />
+</div>
+<div id="database-migrations" class="section level2">
+<h2>7. Database Migrations</h2>
+<p><code>rs_migrate()</code> runs all <code>.sql</code> files in
+<code>sql/migrate/up</code> (or <code>down</code>) inside a
+<strong>single transaction</strong>. If any script fails, the entire
+transaction is rolled back automatically.</p>
+<pre><code>sql/
+  migrate/
+    up/
+      001_create_users.sql
+      002_create_orders.sql
+    down/
+      001_drop_users.sql</code></pre>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a>up_dir   <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;sql&quot;</span>, <span class="st">&quot;migrate&quot;</span>, <span class="st">&quot;up&quot;</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>down_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;sql&quot;</span>, <span class="st">&quot;migrate&quot;</span>, <span class="st">&quot;down&quot;</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a><span class="fu">dir.create</span>(up_dir,   <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a><span class="fu">dir.create</span>(down_dir, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">showWarnings =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;CREATE TABLE users (id INTEGER, name TEXT);&quot;</span>,  <span class="fu">file.path</span>(up_dir,   <span class="st">&quot;001_users.sql&quot;</span>))</span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;CREATE TABLE orders (id INTEGER, amt REAL);&quot;</span>,  <span class="fu">file.path</span>(up_dir,   <span class="st">&quot;002_orders.sql&quot;</span>))</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="fu">writeLines</span>(<span class="st">&quot;DROP TABLE users;&quot;</span>,                            <span class="fu">file.path</span>(down_dir, <span class="st">&quot;001_users.sql&quot;</span>))</span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a>withr<span class="sc">::</span><span class="fu">with_envvar</span>(</span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">rs_migrate_folder =</span> <span class="fu">file.path</span>(<span class="fu">tempdir</span>(), <span class="st">&quot;sql&quot;</span>, <span class="st">&quot;migrate&quot;</span>)),</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>  {</span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a>    conn3 <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb17-14"><a href="#cb17-14" tabindex="-1"></a></span>
+<span id="cb17-15"><a href="#cb17-15" tabindex="-1"></a>    <span class="co"># apply UP migrations</span></span>
+<span id="cb17-16"><a href="#cb17-16" tabindex="-1"></a>    result_up <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-17"><a href="#cb17-17" tabindex="-1"></a>    <span class="fu">print</span>(result_up)</span>
+<span id="cb17-18"><a href="#cb17-18" tabindex="-1"></a></span>
+<span id="cb17-19"><a href="#cb17-19" tabindex="-1"></a>    <span class="co"># roll back with DOWN migrations</span></span>
+<span id="cb17-20"><a href="#cb17-20" tabindex="-1"></a>    result_down <span class="ot">&lt;-</span> <span class="fu">rs_migrate</span>(conn3, <span class="at">up =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb17-21"><a href="#cb17-21" tabindex="-1"></a>    <span class="fu">print</span>(result_down)</span>
+<span id="cb17-22"><a href="#cb17-22" tabindex="-1"></a></span>
+<span id="cb17-23"><a href="#cb17-23" tabindex="-1"></a>    <span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn3))</span>
+<span id="cb17-24"><a href="#cb17-24" tabindex="-1"></a>  }</span>
+<span id="cb17-25"><a href="#cb17-25" tabindex="-1"></a>)</span>
+<span id="cb17-26"><a href="#cb17-26" tabindex="-1"></a><span class="co">#&gt; Starting migration of 2 file(s) inside a transaction...</span></span>
+<span id="cb17-27"><a href="#cb17-27" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/up/001_users.sql</span></span>
+<span id="cb17-28"><a href="#cb17-28" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/up/002_orders.sql</span></span>
+<span id="cb17-29"><a href="#cb17-29" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
+<span id="cb17-30"><a href="#cb17-30" tabindex="-1"></a><span class="co">#&gt;                                      file_names execute</span></span>
+<span id="cb17-31"><a href="#cb17-31" tabindex="-1"></a><span class="co">#&gt; 1  /tmp/Rtmpg7bb4U/sql/migrate/up/001_users.sql       0</span></span>
+<span id="cb17-32"><a href="#cb17-32" tabindex="-1"></a><span class="co">#&gt; 2 /tmp/Rtmpg7bb4U/sql/migrate/up/002_orders.sql       0</span></span>
+<span id="cb17-33"><a href="#cb17-33" tabindex="-1"></a><span class="co">#&gt; Starting migration of 1 file(s) inside a transaction...</span></span>
+<span id="cb17-34"><a href="#cb17-34" tabindex="-1"></a><span class="co">#&gt; Executing: /tmp/Rtmpg7bb4U/sql/migrate/down/001_users.sql</span></span>
+<span id="cb17-35"><a href="#cb17-35" tabindex="-1"></a><span class="co">#&gt; Transaction successfully committed.</span></span>
+<span id="cb17-36"><a href="#cb17-36" tabindex="-1"></a><span class="co">#&gt;                                       file_names execute</span></span>
+<span id="cb17-37"><a href="#cb17-37" tabindex="-1"></a><span class="co">#&gt; 1 /tmp/Rtmpg7bb4U/sql/migrate/down/001_users.sql       0</span></span></code></pre></div>
+<hr />
+</div>
+<div id="full-pipeline-example" class="section level2">
+<h2>Full Pipeline Example</h2>
+<p>This is the typical end-to-end workflow in a real project:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>conn4 <span class="ot">&lt;-</span> DBI<span class="sc">::</span><span class="fu">dbConnect</span>(RSQLite<span class="sc">::</span><span class="fu">SQLite</span>(), <span class="st">&quot;:memory:&quot;</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbWriteTable</span>(conn4, <span class="st">&quot;iris&quot;</span>, iris))</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">rs_read_query</span>(</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>    <span class="at">sql_query_str =</span> <span class="st">&quot;SELECT * FROM {tbl} WHERE Species = ?sp AND `Sepal.Length` &gt; ?min_len&quot;</span>,</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>    <span class="at">method        =</span> <span class="st">&quot;DBI::dbGetQuery&quot;</span></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  <span class="fu">rs_interpolate</span>(</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a>    <span class="at">sql_conn          =</span> conn4,</span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>    <span class="at">meta_query_params =</span> <span class="fu">list</span>(<span class="at">tbl =</span> <span class="st">&quot;iris&quot;</span>),</span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>    <span class="at">query_params      =</span> <span class="fu">list</span>(<span class="at">sp =</span> <span class="st">&quot;virginica&quot;</span>, <span class="at">min_len =</span> <span class="fl">6.5</span>)</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a>  <span class="fu">rs_execute</span>(<span class="at">sql_conn =</span> conn4)</span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="fu">head</span>(result, <span class="dv">5</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width   Species</span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt; 1          7.1         3.0          5.9         2.1 virginica</span></span>
+<span id="cb18-18"><a href="#cb18-18" tabindex="-1"></a><span class="co">#&gt; 2          7.6         3.0          6.6         2.1 virginica</span></span>
+<span id="cb18-19"><a href="#cb18-19" tabindex="-1"></a><span class="co">#&gt; 3          7.3         2.9          6.3         1.8 virginica</span></span>
+<span id="cb18-20"><a href="#cb18-20" tabindex="-1"></a><span class="co">#&gt; 4          6.7         2.5          5.8         1.8 virginica</span></span>
+<span id="cb18-21"><a href="#cb18-21" tabindex="-1"></a><span class="co">#&gt; 5          7.2         3.6          6.1         2.5 virginica</span></span>
+<span id="cb18-22"><a href="#cb18-22" tabindex="-1"></a></span>
+<span id="cb18-23"><a href="#cb18-23" tabindex="-1"></a><span class="fu">invisible</span>(DBI<span class="sc">::</span><span class="fu">dbDisconnect</span>(conn4))</span></code></pre></div>
+<hr />
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
