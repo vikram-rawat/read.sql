@@ -269,7 +269,7 @@ conn2 <- rs_create_conn(
   driver     = RSQLite::SQLite(),
   param_list = list(dbname = ":memory:")
 )
-DBI::dbDisconnect(conn2)
+invisible(DBI::dbDisconnect(conn2))
 ```
 
 ---
@@ -312,7 +312,7 @@ withr::with_envvar(
     result_down <- rs_migrate(conn3, up = FALSE)
     print(result_down)
 
-    DBI::dbDisconnect(conn3)
+    invisible(DBI::dbDisconnect(conn3))
   }
 )
 ```
@@ -340,11 +340,11 @@ result <- rs_read_query(
 
 head(result, 5)
 
-DBI::dbDisconnect(conn4)
+invisible(DBI::dbDisconnect(conn4))
 ```
 
 ---
 
 ```{r cleanup, include = FALSE}
-DBI::dbDisconnect(conn)
+invisible(DBI::dbDisconnect(conn))
 ```
