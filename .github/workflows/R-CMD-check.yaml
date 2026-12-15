@@ -35,6 +35,9 @@ jobs:
           r-version: ${{ matrix.config.r }}
           use-public-rspm: true
 
+      - name: Restore renv library
+        run: Rscript -e 'install.packages("renv"); renv::settings$use.pak(TRUE); renv::restore()'
+
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: any::rcmdcheck
