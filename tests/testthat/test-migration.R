@@ -22,6 +22,7 @@ describe("rs_migrate", {
         result <- rs_migrate(conn, up = TRUE, default_method = "DBI::dbExecute")
         expect_s3_class(result, "data.frame")
         expect_equal(nrow(result), 1)
+        expect_equal(result$execute, "0")
       }
     )
 
