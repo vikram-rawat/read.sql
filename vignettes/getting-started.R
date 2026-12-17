@@ -1,15 +1,15 @@
-## ----setup, include = FALSE--------------------------------------------------------------------------------------------
+## ----setup, include = FALSE---------------------------------------------------
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment  = "#>"
 )
 library(read.sql)
 
-## ----conn--------------------------------------------------------------------------------------------------------------
+## ----conn---------------------------------------------------------------------
 conn <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
 DBI::dbWriteTable(conn, "iris", iris)
 
-## ----rs_read_query-----------------------------------------------------------------------------------------------------
+## ----rs_read_query------------------------------------------------------------
 # from a raw string (useful for quick tests)
 q <- rs_read_query(
   sql_query_str = "SELECT * FROM iris LIMIT 3",
@@ -18,21 +18,21 @@ q <- rs_read_query(
 
 print(q)
 
-## ----rs_get_sql_query--------------------------------------------------------------------------------------------------
+## ----rs_get_sql_query---------------------------------------------------------
 cat(rs_get_sql_query(q))
 
-## ----rs_execute_read---------------------------------------------------------------------------------------------------
+## ----rs_execute_read----------------------------------------------------------
 # read \u2014 returns a data frame
 rs_execute(q, conn)
 
-## ----rs_execute_write--------------------------------------------------------------------------------------------------
+## ----rs_execute_write---------------------------------------------------------
 q_write <- rs_read_query(
   sql_query_str = "CREATE TABLE IF NOT EXISTS log (msg TEXT)",
   method        = "DBI::dbExecute"
 )
 rs_execute(q_write, conn)
 
-## ----rs_execute_override-----------------------------------------------------------------------------------------------
+## ----rs_execute_override------------------------------------------------------
 q_sel <- rs_read_query(
   sql_query_str = "SELECT * FROM iris LIMIT 1",
   method        = "DBI::dbGetQuery"
@@ -41,7 +41,7 @@ q_sel <- rs_read_query(
 # run as dbExecute instead
 rs_execute(q_sel, conn, replace_exec_method = "DBI::dbExecute")
 
-## ----query_params------------------------------------------------------------------------------------------------------
+## ----query_params-------------------------------------------------------------
 q <- rs_read_query(
   sql_query_str = "SELECT * FROM iris WHERE Species = ?sp",
   method        = "DBI::dbGetQuery"
@@ -53,7 +53,7 @@ cat(rs_get_sql_query(q))
 
 rs_execute(q, conn) |> head(3)
 
-## ----meta_query_params-------------------------------------------------------------------------------------------------
+## ----meta_query_params--------------------------------------------------------
 q <- rs_read_query(
   sql_query_str = "SELECT * FROM {tbl} WHERE {col} = ?val",
   method        = "DBI::dbGetQuery"
@@ -69,7 +69,7 @@ cat(rs_get_sql_query(q))
 
 rs_execute(q, conn) |> head(3)
 
-## ----meta_vector-------------------------------------------------------------------------------------------------------
+## ----meta_vector--------------------------------------------------------------
 q <- rs_read_query(
   sql_query_str = "SELECT * FROM iris WHERE Species IN ({species})",
   method        = "DBI::dbGetQuery"
@@ -82,7 +82,7 @@ q <- rs_interpolate(
 
 cat(rs_get_sql_query(q))
 
-## ----query_builder-----------------------------------------------------------------------------------------------------
+## ----query_builder------------------------------------------------------------
 q <- rs_read_query(
   sql_query_str = "SELECT * FROM iris",
   method        = "DBI::dbGetQuery"
@@ -110,7 +110,7 @@ cat(rs_get_sql_query(q))
 
 rs_execute(q, conn) |> head(3)
 
-## ----generate_sql_statement--------------------------------------------------------------------------------------------
+## ----generate_sql_statement---------------------------------------------------
 base_sql <- "SELECT * FROM iris"
 
 params <- list(
@@ -136,14 +136,14 @@ params <- list(
 
 cat(generate_sql_statement(base_sql, params))
 
-## ----rs_create_conn----------------------------------------------------------------------------------------------------
+## ----rs_create_conn-----------------------------------------------------------
 conn2 <- rs_create_conn(
   driver     = RSQLite::SQLite(),
   param_list = list(dbname = ":memory:")
 )
 DBI::dbDisconnect(conn2)
 
-## ----rs_migrate--------------------------------------------------------------------------------------------------------
+## ----rs_migrate---------------------------------------------------------------
 up_dir   <- file.path(tempdir(), "sql", "migrate", "up")
 down_dir <- file.path(tempdir(), "sql", "migrate", "down")
 dir.create(up_dir,   recursive = TRUE, showWarnings = FALSE)
@@ -169,7 +169,7 @@ withr::with_envvar(
 
 invisible(DBI::dbDisconnect(conn3))
 
-## ----full_pipeline-----------------------------------------------------------------------------------------------------
+## ----full_pipeline------------------------------------------------------------
 conn4 <- DBI::dbConnect(RSQLite::SQLite(), ":memory:")
 DBI::dbWriteTable(conn4, "iris", iris)
 
@@ -188,6 +188,6 @@ head(result, 5)
 
 DBI::dbDisconnect(conn4)
 
-## ----cleanup, include = FALSE------------------------------------------------------------------------------------------
+## ----cleanup, include = FALSE-------------------------------------------------
 DBI::dbDisconnect(conn)
 
